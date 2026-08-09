@@ -625,7 +625,9 @@ html, body {
   max-width: 800px;
   width: 100%;
 }
+.ach-frame { display: flex; flex-direction: column; }
 .ach-frame .frame-border {
+  flex: 1;
   transition: all 0.3s var(--ease);
 }
 .ach-frame:hover .frame-border {
