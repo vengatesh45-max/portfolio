@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vengatesh Perumal — Portfolio</title>
+  <meta name="description" content="Portfolio of Vengatesh Perumal S — CSE student, competitive programmer, and developer." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Outfit:wght@300;400;500;600&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══ LOADER ═══ -->
+  <div id="loader" class="loader">
+    <div class="loader-inner">
+      <div class="loader-ring"></div>
+      <p class="loader-text">Loading Portfolio</p>
+    </div>
+  </div>
+
+  <!-- ═══ PARTICLES ═══ -->
+  <canvas id="particles"></canvas>
+
+  <!-- ═══ LANDING ═══ -->
+  <section id="landing" class="landing">
+    <div class="landing-house">
+      <div class="facade">
+        <div class="facade-crown"></div>
+        <div class="facade-name">VENGATESH PERUMAL</div>
+        <div class="facade-sub">PORTFOLIO</div>
+        <div class="doors" id="doors">
+          <div class="door door-left">
+            <div class="door-panel"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="door-studs"><i></i><i></i><i></i><i></i></div>
+            <div class="door-handle"></div>
+          </div>
+          <div class="door door-right">
+            <div class="door-panel"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="door-studs"><i></i><i></i><i></i><i></i></div>
+            <div class="door-handle"></div>
+          </div>
+        </div>
+        <div class="door-glow"></div>
+      </div>
+      <p class="tap-text" id="tap-text">👆 Tap the Door to Enter</p>
+    </div>
+  </section>
+
+  <!-- ═══ LIGHT BURST (plays on door open) ═══ -->
+  <div id="light-burst" class="light-burst"></div>
+
+  <!-- ═══ CURSOR SPARKLES ═══ -->
+  <canvas id="sparkles"></canvas>
+
+  <!-- ═══ SCROLL PROGRESS ═══ -->
+  <div class="scroll-progress" id="scroll-progress"></div>
+
+  <!-- ═══ ROOM (cinematic rotating walls) ═══ -->
+  <main id="room" class="room-wrapper hidden">
+
+    <!-- Back to Top -->
+    <button id="back-to-top" class="back-to-top" aria-label="Back to top">↑</button>
+
+    <!-- Hamburger Button -->
+    <button id="menu-toggle" class="menu-toggle" aria-label="Toggle Menu">
+      <div class="hamburger"></div>
+    </button>
+
+    <!-- Full Screen Menu -->
+    <nav id="full-menu" class="full-menu">
+      <div class="menu-inner">
+        <button class="wn-btn active" data-wall="0">Home</button>
+        <button class="wn-btn" data-wall="1">About Me</button>
+        <button class="wn-btn" data-wall="2">Academic</button>
+        <button class="wn-btn" data-wall="3">Skills</button>
+        <button class="wn-btn" data-wall="4">Projects</button>
+        <button class="wn-btn" data-wall="5">Awards</button>
+        <button class="wn-btn" data-wall="6">Achievements</button>
+        <button class="wn-btn" data-wall="7">Certificates</button>
+        <button class="wn-btn" data-wall="8">Contact</button>
+      </div>
+    </nav>
+
+    <!-- ═══ 3D ROOM CUBE ═══ -->
+    <div class="room-perspective">
+      <div class="room-cube" id="room-cube">
+<!-- ══ WALL 0: HOME (PHOTO) ══ -->
+        <div class="wall wall-0">
+          <div class="wall-surface" style="flex-direction: column;">
+            <div class="wall-texture"></div>
+            <div class="wall-frames about-frames">
+              <p style="font-family: var(--font-tech); font-size: 14px; color: var(--gold); letter-spacing: 4px; margin-bottom: 8px; text-transform: uppercase;">Hello, I'm</p>
+              <h1 style="font-family: var(--font-display); font-size: 36px; color: var(--gold-light); letter-spacing: 5px; margin-bottom: 32px; text-align: center; text-shadow: 0 4px 20px rgba(184,148,62,0.6); font-weight: 800;">VENGATESH PERUMAL</h1>
+              <div class="avatar-ring-wrapper" style="margin-bottom: 24px;">
+                <div class="avatar-ring"></div>
+                <img src="profile.jpg" alt="Vengatesh Perumal" class="avatar-photo" />
+              </div>
+              <div class="avatar-status" style="margin-bottom: 16px; display: inline-flex;">
+                <span class="status-dot"></span> Available for opportunities
+              </div>
+              <div class="typewriter-wrapper">
+                <span class="typewriter-text" id="typewriter"></span>
+              </div>
+              <div class="tech-icons-row">
+                <span class="tech-icon-float">{ }</span>
+                <span class="tech-icon-float">&lt;/&gt;</span>
+                <span class="tech-icon-float">☕</span>
+                <span class="tech-icon-float">⚛️</span>
+                <span class="tech-icon-float">🐍</span>
+                <span class="tech-icon-float">💻</span>
+                <span class="tech-icon-float">🔧</span>
+              </div>
+              <div class="scroll-indicator">
+                <span>Scroll Down</span>
+                <div class="scroll-arrow"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+<!-- ══ WALL 1: ABOUT ME ══ -->
+        <div class="wall wall-1">
+          <div class="wall-surface">
+            <div class="wall-texture"></div>
+            <div class="wall-frames about-frames">
+              <div class="frame frame-large">
+                <div class="frame-border">
+                  <div class="frame-inner" style="align-items: center; text-align: center;">
+
+                    <div class="frame-tag">ABOUT ME</div>
+                    <h1 class="frame-name">Vengatesh Perumal S</h1>
+                    <p class="frame-role">
+                      B.E. Computer Science &amp; Engineering<br>
+                      <span class="typing-text" style="justify-content: center;">Aspiring Software Developer · Competitive Programmer · AI &amp; Web Enthusiast</span>
+                    </p>
+                    <div class="frame-divider" style="margin: 0 auto 16px;"></div>
+                    <p class="frame-desc" style="margin-bottom: 16px; text-align: left;">
+                      Passionate CSE student focused on competitive programming, web development, and AI. I enjoy solving challenging problems, building innovative solutions, and continuously exploring new technologies.
+                    </p>
+                    
+                    <p style="font-family: var(--font-tech); font-size: 9px; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; margin-bottom: 4px; text-align: left;">Tech Stack</p>
+                    <p class="frame-desc" style="margin-bottom: 16px; text-align: left;">Java · C · JavaScript · React · HTML/CSS · SQL · Git</p>
+                    
+                    <p style="font-family: var(--font-tech); font-size: 9px; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; margin-bottom: 4px; text-align: left;">Currently</p>
+                    <p class="frame-desc" style="margin-bottom: 24px; text-align: left;">🚀 Strengthening my problem-solving skills, building real-world web projects, and exploring AI technologies.</p>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 12px; align-items: center; margin-top: 10px;">
+                      <a href="Vengatesh_Perumal_Resume.pdf" target="_blank" class="btn-gold">↓ View & Download Resume</a>
+                      <div class="social-links-row" style="justify-content: center;">
+                        <a href="https://github.com/vengatesh45-max" target="_blank" class="btn-outline-sm social-icon-btn" title="GitHub">GH</a>
+                        <a href="https://leetcode.com/u/vengateshperumal/" target="_blank" class="btn-outline-sm social-icon-btn" title="LeetCode">LC</a>
+                        <a href="https://www.linkedin.com/in/vengatesh-perumal-s-ba8027330?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" class="btn-outline-sm social-icon-btn" title="LinkedIn">IN</a>
+                        <a href="mailto:vengateshperumal522007@gmail.com" class="btn-outline-sm social-icon-btn" title="Email">✉</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+<!-- ══ WALL 2: ACADEMIC ══ -->
+        <div class="wall wall-2">
+          <div class="wall-surface">
+            <div class="wall-texture"></div>
+            <div class="wall-frames achievements-frames">
+              <div class="wall-title-frame">
+                <h2>ACADEMIC</h2>
+              </div>
+              <div class="ach-wall-grid" style="display:flex; justify-content:center; gap:24px; flex-wrap:wrap; max-width: 1000px; margin: 0 auto;">
+                <!-- Degree -->
+                <div class="ach-frame cert-frame" style="width: 300px; flex: 1 1 300px; margin-bottom: 0;">
+                  <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px;">
+                    <div class="ach-medal">🎓</div>
+                    <h4 style="margin-bottom: 8px; font-size: 16px;">PSNA College of Engineering and Technology</h4>
+                    <p class="ach-ev" style="margin-bottom: auto;">B.E. Computer Science & Engineering<br>2024–2028</p>
+                    <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(184,148,62,0.3);">
+                      <p class="ach-ev" style="font-size:18px; font-weight:700; color:var(--gold);">CGPA: 8.17 / 10</p>
+                    </div>
+                  </div></div>
+                </div>
+                <!-- HSC -->
+                <div class="ach-frame cert-frame" style="width: 300px; flex: 1 1 300px; margin-bottom: 0;">
+                  <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px;">
+                    <div class="ach-medal">🏫</div>
+                    <h4 style="margin-bottom: 8px; font-size: 16px;">Devanger Hr. Sec. School</h4>
+                    <p class="ach-ev" style="margin-bottom: auto;">Higher Secondary (HSC)</p>
+                    <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(184,148,62,0.3);">
+                      <p class="ach-ev" style="font-size:18px; font-weight:700; color:var(--gold);">Percentage: 85.5%</p>
+                    </div>
+                  </div></div>
+                </div>
+                <!-- SSLC -->
+                <div class="ach-frame cert-frame" style="width: 300px; flex: 1 1 300px; margin-bottom: 0;">
+                  <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px;">
+                    <div class="ach-medal">🏫</div>
+                    <h4 style="margin-bottom: 8px; font-size: 16px;">Devanger Hr. Sec. School</h4>
+                    <p class="ach-ev" style="margin-bottom: auto;">SSLC</p>
+                    <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(184,148,62,0.3);">
+                      <p class="ach-ev" style="font-size:18px; font-weight:700; color:var(--gold);">Percentage: 86%</p>
+                    </div>
+                  </div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+<!-- ══ WALL 3: SKILLS ══ -->
+        <div class="wall wall-3">
+          <div class="wall-surface">
+            <div class="wall-texture"></div>
+            <div class="wall-frames skills-frames">
+              <div class="wall-title-frame">
+                <h2>SKILLS</h2>
+              </div>
+              
+              <!-- Main Skills View -->
+              <div id="skills-main-view" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:32px;">
+                <div class="ach-wall-grid" style="display:flex; justify-content:center; gap:24px; flex-wrap:wrap; max-width: 1000px; margin: 0 auto;">
+                  <div class="ach-frame cert-frame" style="width: 250px; flex: 1 1 250px; cursor:pointer;" onclick="showSkillDetail('programming')">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center; transition: background 0.3s;" onmouseover="this.style.background='rgba(184,148,62,0.1)'" onmouseout="this.style.background='transparent'">
+                      <div class="ach-medal" style="margin-bottom:12px;">💻</div>
+                      <h4 style="margin: 0; font-size: 18px;">Programming</h4>
+                    </div></div>
+                  </div>
+                  <div class="ach-frame cert-frame" style="width: 250px; flex: 1 1 250px; cursor:pointer;" onclick="showSkillDetail('frontend')">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center; transition: background 0.3s;" onmouseover="this.style.background='rgba(184,148,62,0.1)'" onmouseout="this.style.background='transparent'">
+                      <div class="ach-medal" style="margin-bottom:12px;">🎨</div>
+                      <h4 style="margin: 0; font-size: 18px;">Frontend</h4>
+                    </div></div>
+                  </div>
+                  <div class="ach-frame cert-frame" style="width: 250px; flex: 1 1 250px; cursor:pointer;" onclick="showSkillDetail('database')">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center; transition: background 0.3s;" onmouseover="this.style.background='rgba(184,148,62,0.1)'" onmouseout="this.style.background='transparent'">
+                      <div class="ach-medal" style="margin-bottom:12px;">🗄️</div>
+                      <h4 style="margin: 0; font-size: 18px;">Database</h4>
+                    </div></div>
+                  </div>
+                  <div class="ach-frame cert-frame" style="width: 250px; flex: 1 1 250px; cursor:pointer;" onclick="showSkillDetail('tools')">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center; transition: background 0.3s;" onmouseover="this.style.background='rgba(184,148,62,0.1)'" onmouseout="this.style.background='transparent'">
+                      <div class="ach-medal" style="margin-bottom:12px;">⚙️</div>
+                      <h4 style="margin: 0; font-size: 18px;">Tools</h4>
+                    </div></div>
+                  </div>
+                  <div class="ach-frame cert-frame" style="width: 250px; flex: 1 1 250px; cursor:pointer;" onclick="showSkillDetail('softskills')">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center; transition: background 0.3s;" onmouseover="this.style.background='rgba(184,148,62,0.1)'" onmouseout="this.style.background='transparent'">
+                      <div class="ach-medal" style="margin-bottom:12px;">🤝</div>
+                      <h4 style="margin: 0; font-size: 18px;">Softskills</h4>
+                    </div></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Programming Details -->
+              <div id="skill-detail-programming" class="skill-detail-view" style="display:none; width:100%; flex-direction:column; align-items:center; gap:24px;">
+                <div style="width:100%; max-width:800px; display:flex; justify-content:flex-start; margin-bottom: 16px;">
+                  <button class="btn-gold" style="font-size: 14px; padding: 12px 32px;" onclick="hideSkillDetail()">← Back</button>
+                </div>
+                <h3 style="font-family:var(--font-display); color:var(--gold); margin-bottom:16px;">PROGRAMMING</h3>
+                <div class="ach-wall-grid" style="display:flex; justify-content:center; gap:24px; flex-wrap:wrap; width:100%; max-width:800px;">
+                  <div class="ach-frame cert-frame" style="width: 200px; flex: 1 1 200px;">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center;">
+                      <div class="ach-medal" style="margin-bottom:12px; font-size: 40px;">☕</div><h4 style="margin:0; font-size: 20px;">Java</h4>
+                    </div></div>
+                  </div>
+                  <div class="ach-frame cert-frame" style="width: 200px; flex: 1 1 200px;">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center;">
+                      <div class="ach-medal" style="margin-bottom:12px; font-size: 40px;">C</div><h4 style="margin:0; font-size: 20px;">C</h4>
+                    </div></div>
+                  </div>
+                  <div class="ach-frame cert-frame" style="width: 200px; flex: 1 1 200px;">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center;">
+                      <div class="ach-medal" style="margin-bottom:12px; font-size: 40px;">⚙️</div><h4 style="margin:0; font-size: 20px;">C++</h4>
+                    </div></div>
+                  </div>
+                  <div class="ach-frame cert-frame" style="width: 200px; flex: 1 1 200px;">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center;">
+                      <div class="ach-medal" style="margin-bottom:12px; font-size: 40px;">🐍</div><h4 style="margin:0; font-size: 20px;">Python</h4>
+                    </div></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Frontend Details -->
+              <div id="skill-detail-frontend" class="skill-detail-view" style="display:none; width:100%; flex-direction:column; align-items:center; gap:24px;">
+                <div style="width:100%; max-width:800px; display:flex; justify-content:flex-start; margin-bottom: 16px;">
+                  <button class="btn-gold" style="font-size: 14px; padding: 12px 32px;" onclick="hideSkillDetail()">← Back</button>
+                </div>
+                <h3 style="font-family:var(--font-display); color:var(--gold); margin-bottom:16px;">FRONTEND</h3>
+                <div class="ach-wall-grid" style="display:flex; justify-content:center; gap:24px; flex-wrap:wrap; width:100%; max-width:800px;">
+                  <div class="ach-frame cert-frame" style="width: 180px; flex: 1 1 180px;">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center;">
+                      <div class="ach-medal" style="margin-bottom:12px; font-size: 40px;">🌐</div><h4 style="margin:0; font-size: 20px;">HTML</h4>
+                    </div></div>
+                  </div>
+                  <div class="ach-frame cert-frame" style="width: 180px; flex: 1 1 180px;">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center;">
+                      <div class="ach-medal" style="margin-bottom:12px; font-size: 40px;">🎨</div><h4 style="margin:0; font-size: 20px;">CSS</h4>
+                    </div></div>
+                  </div>
+                  <div class="ach-frame cert-frame" style="width: 180px; flex: 1 1 180px;">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center;">
+                      <div class="ach-medal" style="margin-bottom:12px; font-size: 40px;">⚡</div><h4 style="margin:0; font-size: 20px;">JavaScript</h4>
+                    </div></div>
+                  </div>
+                  <div class="ach-frame cert-frame" style="width: 180px; flex: 1 1 180px;">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center;">
+                      <div class="ach-medal" style="margin-bottom:12px; font-size: 40px;">⚛️</div><h4 style="margin:0; font-size: 20px;">React.js</h4>
+                    </div></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Database Details -->
+              <div id="skill-detail-database" class="skill-detail-view" style="display:none; width:100%; flex-direction:column; align-items:center; gap:24px;">
+                <div style="width:100%; max-width:800px; display:flex; justify-content:flex-start; margin-bottom: 16px;">
+                  <button class="btn-gold" style="font-size: 14px; padding: 12px 32px;" onclick="hideSkillDetail()">← Back</button>
+                </div>
+                <h3 style="font-family:var(--font-display); color:var(--gold); margin-bottom:16px;">DATABASE</h3>
+                <div class="ach-wall-grid" style="display:flex; justify-content:center; gap:24px; flex-wrap:wrap; width:100%; max-width:800px;">
+                  <div class="ach-frame cert-frame" style="width: 200px; flex: 1 1 200px;">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center;">
+                      <div class="ach-medal" style="margin-bottom:12px; font-size: 40px;">🍃</div><h4 style="margin:0; font-size: 20px;">MongoDB</h4>
+                    </div></div>
+                  </div>
+                  <div class="ach-frame cert-frame" style="width: 200px; flex: 1 1 200px;">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center;">
+                      <div class="ach-medal" style="margin-bottom:12px; font-size: 40px;">🗄️</div><h4 style="margin:0; font-size: 20px;">SQL</h4>
+                    </div></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tools Details -->
+              <div id="skill-detail-tools" class="skill-detail-view" style="display:none; width:100%; flex-direction:column; align-items:center; gap:24px;">
+                <div style="width:100%; max-width:800px; display:flex; justify-content:flex-start; margin-bottom: 16px;">
+                  <button class="btn-gold" style="font-size: 14px; padding: 12px 32px;" onclick="hideSkillDetail()">← Back</button>
+                </div>
+                <h3 style="font-family:var(--font-display); color:var(--gold); margin-bottom:16px;">TOOLS</h3>
+                <div class="ach-wall-grid" style="display:flex; justify-content:center; gap:24px; flex-wrap:wrap; width:100%; max-width:800px;">
+                  <div class="ach-frame cert-frame" style="width: 200px; flex: 1 1 200px;">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center;">
+                      <div class="ach-medal" style="margin-bottom:12px; font-size: 40px;">🔧</div><h4 style="margin:0; font-size: 20px;">Git</h4>
+                    </div></div>
+                  </div>
+                  <div class="ach-frame cert-frame" style="width: 200px; flex: 1 1 200px;">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center;">
+                      <div class="ach-medal" style="margin-bottom:12px; font-size: 40px;">🐙</div><h4 style="margin:0; font-size: 20px;">GitHub</h4>
+                    </div></div>
+                  </div>
+                  <div class="ach-frame cert-frame" style="width: 200px; flex: 1 1 200px;">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center;">
+                      <div class="ach-medal" style="margin-bottom:12px; font-size: 40px;">💻</div><h4 style="margin:0; font-size: 20px;">VS Code</h4>
+                    </div></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Softskills Details -->
+              <div id="skill-detail-softskills" class="skill-detail-view" style="display:none; width:100%; flex-direction:column; align-items:center; gap:24px;">
+                <div style="width:100%; max-width:800px; display:flex; justify-content:flex-start; margin-bottom: 16px;">
+                  <button class="btn-gold" style="font-size: 14px; padding: 12px 32px;" onclick="hideSkillDetail()">← Back</button>
+                </div>
+                <h3 style="font-family:var(--font-display); color:var(--gold); margin-bottom:16px;">SOFTSKILLS</h3>
+                <div class="ach-wall-grid" style="display:flex; justify-content:center; gap:24px; flex-wrap:wrap; width:100%; max-width:800px;">
+                  <div class="ach-frame cert-frame" style="width: 200px; flex: 1 1 200px;">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center;">
+                      <div class="ach-medal" style="margin-bottom:12px; font-size: 40px;">🧩</div><h4 style="margin:0; font-size: 20px;">Problem Solving</h4>
+                    </div></div>
+                  </div>
+                  <div class="ach-frame cert-frame" style="width: 200px; flex: 1 1 200px;">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center;">
+                      <div class="ach-medal" style="margin-bottom:12px; font-size: 40px;">🤝</div><h4 style="margin:0; font-size: 20px;">Teamwork</h4>
+                    </div></div>
+                  </div>
+                  <div class="ach-frame cert-frame" style="width: 200px; flex: 1 1 200px;">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center;">
+                      <div class="ach-medal" style="margin-bottom:12px; font-size: 40px;">⚡</div><h4 style="margin:0; font-size: 20px;">Quick Learner</h4>
+                    </div></div>
+                  </div>
+                  <div class="ach-frame cert-frame" style="width: 200px; flex: 1 1 200px;">
+                    <div class="frame-border" style="height: 100%;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 24px; align-items:center; text-align:center;">
+                      <div class="ach-medal" style="margin-bottom:12px; font-size: 40px;">💬</div><h4 style="margin:0; font-size: 20px;">Communication</h4>
+                    </div></div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+<!-- ══ WALL 4: PROJECTS ══ -->
+        <div class="wall wall-4">
+          <div class="wall-surface">
+            <div class="wall-texture"></div>
+            <div class="wall-frames projects-frames">
+
+              <!-- Main Projects View -->
+              <div id="projects-main-view" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:32px;">
+                <div class="wall-title-frame">
+                  <h2>PROJECTS</h2>
+                </div>
+                <div class="ach-wall-grid" style="display:flex; justify-content:center; gap:24px; flex-wrap:wrap; max-width: 1000px; margin: 40px auto 0 auto;">
+                  
+                  <div class="ach-frame cert-frame" style="width: 380px; flex: 1 1 380px; cursor:pointer;" onclick="showProjectDetail('hospital')">
+                    <div class="frame-border" style="height: 100%; min-height: 250px;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 32px; justify-content: center; align-items:center; text-align:center; transition: background 0.3s;" onmouseover="this.style.background='rgba(184,148,62,0.1)'" onmouseout="this.style.background='transparent'">
+                      <span class="proj-num" style="font-family: var(--font-tech); color: var(--gold); font-size: 16px; letter-spacing: 2px; margin-bottom: 8px;">01</span>
+                      <h3 style="margin: 0 0 12px 0; font-size: 24px;">Hospital Management & Prediction System</h3>
+                      <p class="proj-tech" style="font-size: 12px; color: var(--text2); margin-bottom: 24px;">JAVA • MYSQL • HTML • CSS • JS</p>
+                      <div style="color: var(--gold); font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">Click to view details →</div>
+                    </div></div>
+                  </div>
+
+                  <!-- Smart Campus Card -->
+                  <div class="ach-frame cert-frame" style="width: 380px; flex: 1 1 380px; cursor:pointer;" onclick="showProjectDetail('smartcampus')">
+                    <div class="frame-border" style="height: 100%; min-height: 250px;"><div class="frame-inner" style="height: 100%; display: flex; flex-direction: column; padding: 32px; justify-content: center; align-items:center; text-align:center; transition: background 0.3s;" onmouseover="this.style.background='rgba(184,148,62,0.1)'" onmouseout="this.style.background='transparent'">
+                      <span class="proj-num" style="font-family: var(--font-tech); color: var(--gold); font-size: 16px; letter-spacing: 2px; margin-bottom: 8px;">02</span>
+                      <h3 style="margin: 0 0 12px 0; font-size: 24px;">Smart Campus Management System</h3>
+                      <p class="proj-tech" style="font-size: 12px; color: var(--text2); margin-bottom: 24px;">REACT • NODE.JS • EXPRESS • MONGODB</p>
+                      <div style="color: var(--gold); font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">Click to view details →</div>
+                    </div></div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Hospital Project Detail View -->
+              <div id="project-detail-hospital" class="project-detail-view" style="display:none; width:100%; flex-direction:column; align-items:center; gap:24px;">
+                <div style="width:100%; max-width:800px; display:flex; justify-content:flex-start; margin-bottom: 8px;">
+                  <button class="btn-gold" style="font-size: 14px; padding: 12px 32px;" onclick="hideProjectDetail()">← Back</button>
+                </div>
+                <div class="frame-border" style="width: 100%; max-width: 800px; background: rgba(255,255,255,0.85); box-shadow: 0 8px 30px rgba(0,0,0,0.1);">
+                  <div class="frame-inner" style="padding: 40px; display: flex; flex-direction: column; gap: 24px;">
+                    <h2 style="font-size: 28px; color: var(--gold-dark); margin: 0;">Hospital Management & Prediction System</h2>
+                    
+                    <div>
+                      <h4 style="color: var(--gold); font-family: var(--font-tech); text-transform: uppercase; letter-spacing: 2px; font-size: 12px; margin-bottom: 8px;">Tech Stack</h4>
+                      <p style="margin: 0; font-size: 15px;">Java, MySQL, HTML, CSS, JavaScript</p>
+                    </div>
+
+                    <div>
+                      <h4 style="color: var(--gold); font-family: var(--font-tech); text-transform: uppercase; letter-spacing: 2px; font-size: 12px; margin-bottom: 8px;">Problem Statement</h4>
+                      <p style="margin: 0; font-size: 15px; line-height: 1.6;">Centralized hospital operations to reduce manual record management, appointment delays, and inefficient resource allocation.</p>
+                    </div>
+
+                    <div>
+                      <h4 style="color: var(--gold); font-family: var(--font-tech); text-transform: uppercase; letter-spacing: 2px; font-size: 12px; margin-bottom: 8px;">Features</h4>
+                      <p style="margin: 0; font-size: 15px; line-height: 1.6;">Patient & doctor management, appointment scheduling, medical records, admission tracking, resource management, and patient admission prediction.</p>
+                    </div>
+
+                    <div>
+                      <h4 style="color: var(--gold); font-family: var(--font-tech); text-transform: uppercase; letter-spacing: 2px; font-size: 12px; margin-bottom: 8px;">Architecture</h4>
+                      <p style="margin: 0; font-size: 15px; line-height: 1.6;">Web-based application with Java backend and MySQL database for managing hospital data and prediction records.</p>
+                    </div>
+
+                    <div>
+                      <h4 style="color: var(--gold); font-family: var(--font-tech); text-transform: uppercase; letter-spacing: 2px; font-size: 12px; margin-bottom: 8px;">Challenges</h4>
+                      <p style="margin: 0; font-size: 15px; line-height: 1.6;">Maintaining data consistency, designing an efficient relational database, and analyzing historical data for predictions.</p>
+                    </div>
+
+                    <div>
+                      <h4 style="color: var(--gold); font-family: var(--font-tech); text-transform: uppercase; letter-spacing: 2px; font-size: 12px; margin-bottom: 8px;">What I Learned</h4>
+                      <p style="margin: 0; font-size: 15px; line-height: 1.6;">Database design, Java backend development, CRUD operations, data analysis, and prediction-based system development.</p>
+                    </div>
+
+                    <div>
+                      <h4 style="color: var(--gold); font-family: var(--font-tech); text-transform: uppercase; letter-spacing: 2px; font-size: 12px; margin-bottom: 8px;">Future Improvements</h4>
+                      <p style="margin: 0; font-size: 15px; line-height: 1.6;">AI-based disease prediction, real-time bed tracking, online consultation, and automated notifications.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Smart Campus Project Detail View -->
+              <div id="project-detail-smartcampus" class="project-detail-view" style="display:none; width:100%; flex-direction:column; align-items:center; gap:24px;">
+                <div style="width:100%; max-width:800px; display:flex; justify-content:flex-start; margin-bottom: 8px;">
+                  <button class="btn-gold" style="font-size: 14px; padding: 12px 32px;" onclick="hideProjectDetail()">← Back</button>
+                </div>
+                <div class="frame-border" style="width: 100%; max-width: 800px; background: rgba(255,255,255,0.85); box-shadow: 0 8px 30px rgba(0,0,0,0.1);">
+                  <div class="frame-inner" style="padding: 40px; display: flex; flex-direction: column; gap: 24px;">
+                    <h2 style="font-size: 28px; color: var(--gold-dark); margin: 0;">Smart Campus Management System</h2>
+                    
+                    <div>
+                      <h4 style="color: var(--gold); font-family: var(--font-tech); text-transform: uppercase; letter-spacing: 2px; font-size: 12px; margin-bottom: 8px;">Tech Stack</h4>
+                      <p style="margin: 0; font-size: 15px;">React, Node.js, Express.js, MongoDB</p>
+                    </div>
+
+                    <div>
+                      <h4 style="color: var(--gold); font-family: var(--font-tech); text-transform: uppercase; letter-spacing: 2px; font-size: 12px; margin-bottom: 8px;">Problem Statement</h4>
+                      <p style="margin: 0; font-size: 15px; line-height: 1.6;">Centralizes campus information and services to improve accessibility and reduce manual management.</p>
+                    </div>
+
+                    <div>
+                      <h4 style="color: var(--gold); font-family: var(--font-tech); text-transform: uppercase; letter-spacing: 2px; font-size: 12px; margin-bottom: 8px;">Features</h4>
+                      <p style="margin: 0; font-size: 15px; line-height: 1.6;">Student & staff management, attendance tracking, event & announcement management, study material sharing, complaint management, admin dashboard.</p>
+                    </div>
+
+                    <div>
+                      <h4 style="color: var(--gold); font-family: var(--font-tech); text-transform: uppercase; letter-spacing: 2px; font-size: 12px; margin-bottom: 8px;">Architecture</h4>
+                      <p style="margin: 0; font-size: 15px; line-height: 1.6;">React frontend communicates with a Node.js/Express REST API, with MongoDB managing application data.</p>
+                    </div>
+
+                    <div>
+                      <h4 style="color: var(--gold); font-family: var(--font-tech); text-transform: uppercase; letter-spacing: 2px; font-size: 12px; margin-bottom: 8px;">Challenges</h4>
+                      <p style="margin: 0; font-size: 15px; line-height: 1.6;">Implementing role-based access, secure API communication, and efficient database management.</p>
+                    </div>
+
+                    <div>
+                      <h4 style="color: var(--gold); font-family: var(--font-tech); text-transform: uppercase; letter-spacing: 2px; font-size: 12px; margin-bottom: 8px;">What I Learned</h4>
+                      <p style="margin: 0; font-size: 15px; line-height: 1.6;">Full-stack development, REST API design, MongoDB integration, authentication, and responsive UI development.</p>
+                    </div>
+
+                    <div>
+                      <h4 style="color: var(--gold); font-family: var(--font-tech); text-transform: uppercase; letter-spacing: 2px; font-size: 12px; margin-bottom: 8px;">Future Improvements</h4>
+                      <p style="margin: 0; font-size: 15px; line-height: 1.6;">AI chatbot, smart timetable generation, placement tracking, and personalized student recommendations.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+<!-- ══ WALL 5: AWARDS ══ -->
+        <div class="wall wall-5">
+          <div class="wall-surface">
+            <div class="wall-texture"></div>
+            <div class="wall-frames achievements-frames">
+              <div class="wall-title-frame">
+                <h2>AWARDS</h2>
+              </div>
+              <div class="ach-wall-grid">
+                <div class="ach-frame gold-frame" onclick="window.open('https://www.linkedin.com/posts/vengatesh-perumal-s-ba8027330_champions-coding-problemsolving-activity-7436362227323912192-nMF1', '_blank')" style="cursor: pointer;">
+                  <div class="frame-border"><div class="frame-inner">
+                    <div class="ach-medal">🥇</div>
+                    <h4>1st Place — Coding Manic</h4>
+                    <p class="ach-ev">ARIVOLI 2K26 — KIOT, Salem</p>
+                  </div></div>
+                </div>
+                <div class="ach-frame silver-frame" onclick="window.open('https://www.linkedin.com/posts/vengatesh-perumal-s-ba8027330_mescia2k26-technicalsymposium-codingcompetition-activity-7441476831976783872-yZyw', '_blank')" style="cursor: pointer;">
+                  <div class="frame-border"><div class="frame-inner">
+                    <div class="ach-medal">🥈</div>
+                    <h4>2nd Place — Code Combat</h4>
+                    <p class="ach-ev">MESCIA 2K26 — KEC, Erode</p>
+                  </div></div>
+                </div>
+                <div class="ach-frame bronze-frame" onclick="window.open('https://www.linkedin.com/posts/vengatesh-perumal-s-ba8027330_mescia2k26-technicalsymposium-codingcompetition-activity-7441476831976783872-yZyw', '_blank')" style="cursor: pointer;">
+                  <div class="frame-border"><div class="frame-inner">
+                    <div class="ach-medal">🥉</div>
+                    <h4>3rd Place — Tech Clash</h4>
+                    <p class="ach-ev">MESCIA 2K26 — KEC, Erode</p>
+                  </div></div>
+                </div>
+                <div class="ach-frame gold-frame" onclick="window.open('https://www.linkedin.com/posts/vengatesh-perumal-s-ba8027330_cseutsav26-checkmatecoders-unoreverse-activity-7461407616846573568-Id3e', '_blank')" style="cursor: pointer;">
+                  <div class="frame-border"><div class="frame-inner">
+                    <div class="ach-medal">🥇</div>
+                    <h4>1st Place — Checkmate Coders</h4>
+                    <p class="ach-ev">CSEUTSAV26 — PSNACET</p>
+                  </div></div>
+                </div>
+                <div class="ach-frame silver-frame" onclick="window.open('https://www.linkedin.com/posts/vengatesh-perumal-s-ba8027330_achievement-logicbuilding-coding-activity-7491113128189960192-INzU', '_blank')" style="cursor: pointer;">
+                  <div class="frame-border"><div class="frame-inner">
+                    <div class="ach-medal">🥈</div>
+                    <h4>2nd Place — Logic Building</h4>
+                    <p class="ach-ev">SYNTAX 2K26 — NSCET, Theni</p>
+                  </div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+<!-- ══ WALL 6: ACHIEVEMENTS ══ -->
+        <div class="wall wall-6">
+          <div class="wall-surface">
+            <div class="wall-texture"></div>
+            <div class="wall-frames achievements-frames">
+              <div class="wall-title-frame">
+                <h2>ACHIEVEMENTS</h2>
+              </div>
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <span class="stat-icon">💻</span>
+                  <div class="stat-number" data-count="50" data-suffix="+">0+</div>
+                  <div class="stat-label">LeetCode Problems Solved</div>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-icon">🍴</span>
+                  <div class="stat-number" data-count="250" data-suffix="+">0+</div>
+                  <div class="stat-label">CodeChef Problems Solved</div>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-icon">🚀</span>
+                  <div class="stat-number" data-count="4" data-suffix="">0</div>
+                  <div class="stat-label">Hackathons Participated</div>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-icon">🏆</span>
+                  <div class="stat-number" data-count="5" data-suffix="+">0+</div>
+                  <div class="stat-label">Coding Competitions Won</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ WALL 7: CERTIFICATES ══ -->
+        <div class="wall wall-7">
+          <div class="wall-surface">
+            <div class="wall-texture"></div>
+            <div class="wall-frames achievements-frames">
+              <div class="wall-title-frame">
+                <h2>CERTIFICATES</h2>
+              </div>
+              <div class="ach-wall-grid">
+                <div class="ach-frame cert-frame">
+                  <div class="frame-border"><div class="frame-inner">
+                    <div class="ach-medal">📜</div>
+                    <h4>DBMS — NPTEL</h4>
+                    <p class="ach-ev">Online | 2026</p>
+                  </div></div>
+                </div>
+                <div class="ach-frame cert-frame">
+                  <div class="frame-border"><div class="frame-inner">
+                    <div class="ach-medal">📜</div>
+                    <h4>Intro to MongoDB</h4>
+                    <p class="ach-ev">MongoDB University | 2026</p>
+                  </div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+<!-- ══ WALL 8: CONTACT ══ -->
+        <div class="wall wall-8">
+          <div class="wall-surface">
+            <div class="wall-texture"></div>
+            <div class="wall-frames contact-frames">
+              <div class="wall-title-frame">
+                <h2>CONTACT</h2>
+              </div>
+              <div class="contact-wall-grid">
+                <!-- Links frame -->
+                <div class="frame frame-contact-links">
+                  <div class="frame-border"><div class="frame-inner">
+                    <h3 style="font-size: 14px; color: var(--gold-light);">Let's build something.</h3>
+                    <p class="frame-desc" style="font-size: 13px; line-height: 1.5; margin-bottom: 20px;">
+                      Open to internships, full-time roles, and interesting freelance builds. I usually reply within a day.
+                    </p>
+                    <div class="ct-links" style="margin-bottom: 24px;">
+                      <a href="mailto:vengateshperumal522007@gmail.com" class="ct-link"><span class="ct-icon">✉</span> vengateshperumal522007@gmail.com</a>
+                      <a href="https://www.linkedin.com/in/vengatesh-perumal-s-ba8027330?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" class="ct-link"><span class="ct-icon">in</span> LinkedIn</a>
+                      <a href="https://github.com/vengatesh45-max" target="_blank" class="ct-link"><span class="ct-icon">⌘</span> GitHub</a>
+                      <a href="https://leetcode.com/u/vengateshperumal/" target="_blank" class="ct-link"><span class="ct-icon">&lt;/&gt;</span> LeetCode</a>
+                      <a href="tel:7395919142" class="ct-link"><span class="ct-icon">☎</span> +91 7395919142</a>
+                    </div>
+                    
+                    <h3>Quick Links</h3>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                      <a href="#" class="ct-link wn-btn-footer" data-wall="0" style="padding: 6px 12px; font-size: 10px;">Home</a>
+                      <a href="#" class="ct-link wn-btn-footer" data-wall="1" style="padding: 6px 12px; font-size: 10px;">About</a>
+                      <a href="#" class="ct-link wn-btn-footer" data-wall="2" style="padding: 6px 12px; font-size: 10px;">Academic</a>
+                      <a href="#" class="ct-link wn-btn-footer" data-wall="3" style="padding: 6px 12px; font-size: 10px;">Skills</a>
+                      <a href="#" class="ct-link wn-btn-footer" data-wall="4" style="padding: 6px 12px; font-size: 10px;">Projects</a>
+                      <a href="#" class="ct-link wn-btn-footer" data-wall="5" style="padding: 6px 12px; font-size: 10px;">Awards</a>
+                      <a href="#" class="ct-link wn-btn-footer" data-wall="6" style="padding: 6px 12px; font-size: 10px;">Achievements</a>
+                      <a href="#" class="ct-link wn-btn-footer" data-wall="7" style="padding: 6px 12px; font-size: 10px;">Certificates</a>
+                      <a href="#" class="ct-link wn-btn-footer" data-wall="8" style="padding: 6px 12px; font-size: 10px;">Contact</a>
+                    </div>
+                  </div></div>
+                </div>
+                <!-- Form frame -->
+                <div class="frame frame-contact-form">
+                  <div class="frame-border"><div class="frame-inner">
+                    <h3>Send a Message</h3>
+                    <form class="ct-form" id="contact-form" onsubmit="submitContactForm(event)">
+                      <input type="text" name="name" placeholder="Your Name" required />
+                      <input type="email" name="email" placeholder="Your Email" required />
+                      <textarea name="message" placeholder="Your Message" rows="3" required></textarea>
+                      <button type="submit" id="contact-btn" class="btn-gold">Send Message</button>
+                    </form>
+                    <script>
+                      function submitContactForm(e) {
+                        e.preventDefault();
+                        const form = e.target;
+                        const btn = document.getElementById('contact-btn');
+                        
+                        const data = {
+                          name: form.name.value,
+                          email: form.email.value,
+                          message: form.message.value,
+                          _subject: "New Message from Portfolio!"
+                        };
+                        
+                        btn.innerText = "Sending...";
+                        btn.style.opacity = "0.7";
+                        btn.disabled = true;
+                        
+                        fetch("https://formsubmit.co/ajax/vengateshperumal522007@gmail.com", {
+                          method: "POST",
+                          headers: { 
+                              'Content-Type': 'application/json',
+                              'Accept': 'application/json'
+                          },
+                          body: JSON.stringify(data)
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                          btn.innerText = "Sent Successfully! ✓";
+                          btn.style.background = "linear-gradient(135deg, #47a248, #2e7d32)";
+                          btn.style.opacity = "1";
+                          form.reset();
+                          setTimeout(() => {
+                            btn.innerText = "Send Message";
+                            btn.style.background = "";
+                            btn.disabled = false;
+                          }, 4000);
+                        })
+                        .catch(error => {
+                          btn.innerText = "Error. Try Again.";
+                          btn.style.opacity = "1";
+                          btn.disabled = false;
+                          setTimeout(() => {
+                            btn.innerText = "Send Message";
+                          }, 3000);
+                        });
+                      }
+                    </script>
+                  </div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /room-cube -->
+    </div><!-- /room-perspective -->
+  </main>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
