@@ -1226,10 +1226,11 @@ html, body {
   .home-frames { padding: 100px 20px 80px 20px !important; justify-content: center !important; height: auto !important; }
 
   /* About */
-  .frame-large { min-width: auto; width: 100%; max-width: 380px; }
-  .frame-small { width: auto; }
+  .frame-border { flex: 0 0 auto !important; height: auto !important; }
+  .frame-large { min-width: auto; width: 100%; max-width: 380px; flex: 0 0 auto; }
+  .frame-small { width: auto; flex: 0 0 auto; }
   .frame-name { font-size: 22px; }
-  .frame-inner { padding: 20px; }
+  .frame-inner { padding: 20px; flex: 0 0 auto !important; justify-content: center; }
   .frame-desc { font-size: 14px; line-height: 1.7; }
   .avatar-ring-wrapper { width: 150px; height: 150px; }
   .avatar-photo { width: 150px; height: 150px; }
