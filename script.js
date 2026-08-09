@@ -297,7 +297,43 @@ window.hideProjectDetail = function() {
   views.forEach(v => v.style.display = 'none');
 };
 
-
+// ─── RESUME DOWNLOAD (Force Mobile Download) ───
+window.forceDownloadResume = function(e) {
+  e.preventDefault();
+  const url = e.currentTarget.href;
+  const btn = e.currentTarget;
+  const originalText = btn.innerText;
+  btn.innerText = "Downloading...";
+  
+  fetch(url)
+    .then(res => {
+      if (!res.ok) throw new Error("Network response was not ok");
+      return res.blob();
+    })
+    .then(blob => {
+      // Create a blob with application/octet-stream to force download rather than inline viewing
+      const downloadBlob = new Blob([blob], { type: 'application/octet-stream' });
+      const blobUrl = window.URL.createObjectURL(downloadBlob);
+      
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = blobUrl;
+      a.download = 'Vengatesh_Perumal_Resume.pdf';
+      document.body.appendChild(a);
+      a.click();
+      
+      setTimeout(() => {
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(blobUrl);
+        btn.innerText = originalText;
+      }, 500);
+    })
+    .catch((err) => {
+      console.error('Download failed:', err);
+      btn.innerText = originalText;
+      window.open(url, '_blank');
+    });
+};
 
 // === TYPEWRITER EFFECT ===
 (function() {
