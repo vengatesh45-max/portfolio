@@ -1244,9 +1244,13 @@ html, body {
   .skills-frames { padding-top: 40px; }
   .skills-wall-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
 
-  /* Achievements */
+  /* Achievements & Awards */
   .achievements-frames { padding-top: 40px; }
   .ach-wall-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  
+  /* Certificates specifically */
+  .wall-7 .ach-wall-grid { grid-template-columns: 1fr; width: 100%; max-width: 320px; margin: 0 auto; gap: 20px; }
+  .cert-frame .frame-border { min-height: 120px; }
   .stats-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
   .stat-number { font-size: 36px; }
   .stat-card { padding: 24px 16px; }
