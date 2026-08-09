@@ -1208,16 +1208,11 @@ html, body {
 
 /* ═══ RESPONSIVE — MOBILE ═══ */
 @media (max-width: 900px) {
-  /* Use safe margin centering for perfect vertical alignment without top overflow */
+  /* Force strict centering on mobile to eliminate any weird bottom gaps */
   .wall-frames { 
     min-height: 100vh; 
-    padding: 100px 20px 80px 20px; 
-    justify-content: flex-start !important; 
-  }
-  .wall-frames::before,
-  .wall-frames::after {
-    content: '';
-    margin: auto;
+    padding: 80px 20px 40px 20px; 
+    justify-content: center !important; 
   }
 
   .wall-surface { height: auto !important; min-height: 100vh; }
@@ -1228,7 +1223,7 @@ html, body {
   .facade-name { font-size: 18px; letter-spacing: 3px; }
 
   /* Home */
-  .home-frames { padding: 100px 20px 80px 20px !important; justify-content: flex-start !important; height: auto !important; }
+  .home-frames { padding: 100px 20px 80px 20px !important; justify-content: center !important; height: auto !important; }
 
   /* About */
   .frame-large { min-width: auto; width: 100%; max-width: 380px; }
