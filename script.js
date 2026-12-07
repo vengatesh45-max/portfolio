@@ -24,21 +24,22 @@
   const arrowLeft  = document.getElementById('arrow-left');
   const arrowRight = document.getElementById('arrow-right');
   const wallNav    = document.getElementById('wall-nav');
-  const wnBtns    = document.querySelectorAll('.wn-btn');
+  const wnBtns     = document.querySelectorAll('.wn-btn');
+  const railDots   = document.querySelectorAll('.rail-dot');
   const walls      = document.querySelectorAll('.wall');
 
   // ─── LOADER ───
   window.addEventListener('load', () => {
-    setTimeout(() => loader.classList.add('done'), 1200);
+    setTimeout(() => loader.classList.add('done'), 900);
   });
 
-  // ─── PARTICLES (warm gold tone) ───
+  // ─── PARTICLES (24K gold dust) ───
   (function initParticles() {
     const canvas = document.getElementById('particles');
     const ctx = canvas.getContext('2d');
     let w, h;
     const particles = [];
-    const COUNT = 80;
+    const COUNT = 70;
 
     function resize() {
       w = canvas.width = window.innerWidth;
@@ -51,10 +52,10 @@
       particles.push({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: Math.random() * 1.2 + 0.2,
-        dx: (Math.random() - 0.5) * 0.2,
-        dy: (Math.random() - 0.5) * 0.2,
-        alpha: Math.random() * 0.2 + 0.05,
+        r: Math.random() * 1.4 + 0.3,
+        dx: (Math.random() - 0.5) * 0.18,
+        dy: (Math.random() - 0.5) * 0.18 - 0.06,
+        alpha: Math.random() * 0.3 + 0.08,
       });
     }
 
@@ -69,7 +70,7 @@
         if (p.y > h) p.y = 0;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(184, 148, 62, ${p.alpha})`;
+        ctx.fillStyle = `rgba(212, 175, 55, ${p.alpha})`;
         ctx.fill();
       }
       requestAnimationFrame(draw);
@@ -124,22 +125,21 @@
   function updateNav(index) {
     currentWall = index;
     wnBtns.forEach((b, i) => b.classList.toggle('active', i === currentWall));
+    railDots.forEach((d, i) => d.classList.toggle('active', i === currentWall));
   }
 
-  // Set up Intersection Observer to highlight active nav button on scroll
+  // Set up Intersection Observer to highlight active nav button & reveal sections reliably
   const observerOptions = {
     root: null,
     rootMargin: '0px',
-    threshold: 0.5 // Trigger when 50% of the section is visible
+    threshold: 0.25
   };
 
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
-        // Trigger section entry animations
         entry.target.classList.add('in-view');
-        
-        // Find which wall this is by its index
+
         const index = Array.from(walls).indexOf(entry.target);
         if (index !== -1) {
           updateNav(index);
@@ -149,7 +149,6 @@
   }, observerOptions);
 
   walls.forEach(wall => {
-    // Also add tilt effect to cards inside
     const cards = wall.querySelectorAll('.frame-project, .ach-frame, .stat-card, .skill-category');
     cards.forEach(card => card.classList.add('tilt-card'));
     observer.observe(wall);
@@ -170,9 +169,15 @@
     b.addEventListener('click', () => {
       const target = parseInt(b.dataset.wall);
       scrollToWall(target);
-      // Close menu on click
       if (menuToggle) menuToggle.classList.remove('active');
       if (fullMenu) fullMenu.classList.remove('open');
+    });
+  });
+
+  railDots.forEach(dot => {
+    dot.addEventListener('click', () => {
+      const target = parseInt(dot.dataset.wall);
+      scrollToWall(target);
     });
   });
 
@@ -276,7 +281,7 @@ window.showSkillDetail = function(category) {
 
 window.hideSkillDetail = function() {
   const titleFrame = document.querySelector('.wall-3 .wall-title-frame');
-  if(titleFrame) titleFrame.style.display = 'flex';
+  if (titleFrame) titleFrame.style.display = '';
   document.getElementById('skills-main-view').style.display = 'flex';
   const views = document.querySelectorAll('.skill-detail-view');
   views.forEach(v => v.style.display = 'none');
@@ -470,25 +475,36 @@ window.forceDownloadResume = function(e) {
   draw();
 })();
 
-// === 3D TILT CARDS ===
+// === 3D TILT CARDS & LUXURY CURSOR SPOTLIGHT (DESKTOP) ===
 (function() {
+  if (window.matchMedia('(hover: none)').matches) return;
+
+  const luxuryCards = document.querySelectorAll('.luxury-card');
+  luxuryCards.forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+    });
+  });
+
   const cards = document.querySelectorAll('.tilt-card');
-  
   cards.forEach(card => {
     card.addEventListener('mousemove', e => {
+      if (window.innerWidth < 900) return;
       const rect = card.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
-      
+
       const centerX = rect.width / 2;
       const centerY = rect.height / 2;
-      
-      const tiltX = ((y - centerY) / centerY) * -10; // max 10 deg
-      const tiltY = ((x - centerX) / centerX) * 10;
-      
-      card.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale3d(1.02, 1.02, 1.02)`;
+
+      const tiltX = ((y - centerY) / centerY) * -6;
+      const tiltY = ((x - centerX) / centerX) * 6;
+
+      card.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale3d(1.015, 1.015, 1.015)`;
     });
-    
+
     card.addEventListener('mouseleave', () => {
       card.style.transform = '';
     });
