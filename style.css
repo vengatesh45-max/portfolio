@@ -101,40 +101,8 @@ html, body {
 
 .ambient-vignette {
   position: fixed; inset: 0; z-index: 2; pointer-events: none;
-  background: radial-gradient(circle at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+  background: radial-gradient(circle at 50% 50%, transparent 50%, rgba(0, 0, 0, 0.62) 100%);
 }
-
-/* Custom Luxury Cursor (Desktop pointer: fine) */
-.cursor-ring, .cursor-dot {
-  position: fixed; top: 0; left: 0;
-  pointer-events: none;
-  z-index: 9998;
-  opacity: 0;
-  transform: translate3d(-100px, -100px, 0);
-  transition: opacity 0.3s ease, width 0.25s var(--ease), height 0.25s var(--ease), border-color 0.25s ease, background 0.25s ease;
-}
-.cursor-ring {
-  width: 34px; height: 34px;
-  margin-left: -17px; margin-top: -17px;
-  border-radius: 50%;
-  border: 1px solid rgba(246, 223, 150, 0.55);
-  box-shadow: 0 0 18px rgba(212, 175, 55, 0.2);
-}
-.cursor-ring.active {
-  width: 52px; height: 52px;
-  margin-left: -26px; margin-top: -26px;
-  border-color: var(--gold-light);
-  background: rgba(212, 175, 55, 0.08);
-  box-shadow: 0 0 28px rgba(246, 223, 150, 0.38);
-}
-.cursor-dot {
-  width: 6px; height: 6px;
-  margin-left: -3px; margin-top: -3px;
-  border-radius: 50%;
-  background: var(--gold-light);
-  box-shadow: 0 0 10px rgba(246, 223, 150, 0.9);
-}
-.cursor-ring.visible, .cursor-dot.visible { opacity: 1; }
 
 /* ═══ LOADER — ROYAL MONOGRAM ASTROLABE ═══ */
 .loader {
@@ -397,23 +365,24 @@ html, body {
   background: #0e0c09;
 }
 
-/* Fine architectural dot grid + silk lighting */
+/* Fine architectural silk & gold-inlay museum backdrop */
 .wall-texture {
   position: absolute; inset: 0;
   background-image:
-    radial-gradient(rgba(212, 175, 55, 0.08) 1px, transparent 1px),
-    radial-gradient(ellipse at 20% 20%, rgba(212, 175, 55, 0.08) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 80%, rgba(140, 106, 31, 0.09) 0%, transparent 50%);
-  background-size: 36px 36px, 100% 100%, 100% 100%;
+    radial-gradient(rgba(212, 175, 55, 0.09) 1px, transparent 1px),
+    radial-gradient(ellipse at 18% 18%, rgba(212, 175, 55, 0.1) 0%, transparent 48%),
+    radial-gradient(ellipse at 82% 82%, rgba(158, 118, 36, 0.1) 0%, transparent 50%),
+    linear-gradient(135deg, rgba(255, 240, 195, 0.025) 0%, transparent 40%, rgba(212, 175, 55, 0.02) 100%);
+  background-size: 34px 34px, 100% 100%, 100% 100%, 100% 100%;
   pointer-events: none;
   z-index: 0;
 }
 
 .gallery-spotlight {
   position: absolute;
-  top: -15%; left: 50%; transform: translateX(-50%);
-  width: min(900px, 100vw); height: 550px;
-  background: radial-gradient(ellipse at 50% 20%, rgba(246, 223, 150, 0.11) 0%, rgba(212, 175, 55, 0.04) 40%, transparent 72%);
+  top: -12%; left: 50%; transform: translateX(-50%);
+  width: min(980px, 100vw); height: 620px;
+  background: radial-gradient(ellipse at 50% 18%, rgba(246, 223, 150, 0.14) 0%, rgba(212, 175, 55, 0.05) 42%, transparent 74%);
   pointer-events: none;
   z-index: 0;
 }
@@ -458,19 +427,21 @@ html, body {
   gap: 0;
 }
 
-/* ─── LUXURY OBSIDIAN & GOLD CARD SYSTEM ─── */
+/* ─── HAUTE-HOROLOGY DOUBLE-BEZEL LUXURY CARDS ─── */
 .frame-border,
 .luxury-card {
   position: relative;
-  border: 1px solid rgba(212, 175, 55, 0.34);
-  border-radius: 14px;
-  background: var(--card-gradient);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(31, 24, 17, 0.96) 0%, rgba(17, 13, 9, 0.98) 55%, rgba(10, 8, 6, 0.99) 100%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
   box-shadow:
-    0 20px 50px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(246, 223, 150, 0.16),
-    inset 0 0 28px rgba(212, 175, 55, 0.03);
+    0 24px 60px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(212, 175, 55, 0.08),
+    inset 0 1px 0 rgba(255, 243, 204, 0.24),
+    inset 0 0 0 6px rgba(212, 175, 55, 0.035),
+    inset 0 0 32px rgba(212, 175, 55, 0.045);
   overflow: hidden;
   flex: 1;
   display: flex;
@@ -482,7 +453,7 @@ html, body {
 .luxury-card::before {
   content: '';
   position: absolute; inset: 0;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(246, 223, 150, 0.11), transparent 55%);
+  background: radial-gradient(440px circle at var(--mx, 50%) var(--my, 50%), rgba(246, 223, 150, 0.14), transparent 56%);
   opacity: 0;
   transition: opacity 0.35s ease;
   pointer-events: none;
@@ -495,9 +466,9 @@ html, body {
   position: absolute;
   top: -120%; left: -60%;
   width: 55%; height: 320%;
-  background: linear-gradient(105deg, transparent 20%, rgba(246, 223, 150, 0.09) 50%, transparent 80%);
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 244, 200, 0.11) 50%, transparent 80%);
   transform: rotate(22deg) translateX(-140%);
-  transition: transform 0.85s var(--ease);
+  transition: transform 0.9s var(--ease);
   pointer-events: none;
   z-index: 1;
 }
@@ -506,12 +477,13 @@ html, body {
 }
 
 .frame-border:hover {
-  border-color: rgba(246, 223, 150, 0.72);
+  border-color: rgba(246, 223, 150, 0.82);
   box-shadow:
-    0 26px 65px rgba(0, 0, 0, 0.8),
-    0 0 38px rgba(212, 175, 55, 0.16),
-    inset 0 1px 0 rgba(246, 223, 150, 0.3);
-  transform: translateY(-4px);
+    0 30px 75px rgba(0, 0, 0, 0.85),
+    0 0 42px rgba(212, 175, 55, 0.2),
+    inset 0 1px 0 rgba(255, 245, 210, 0.42),
+    inset 0 0 0 6px rgba(212, 175, 55, 0.07);
+  transform: translateY(-5px);
 }
 
 .frame-inner {
@@ -526,34 +498,49 @@ html, body {
 /* Art Deco Filigree Corner Brackets */
 .corner-ornament {
   position: absolute;
-  width: 18px; height: 18px;
+  width: 22px; height: 22px;
   border-color: var(--gold-light);
   border-style: solid;
   pointer-events: none;
   z-index: 3;
-  opacity: 0.75;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.35));
 }
-.corner-ornament.tl { top: 12px; left: 12px; border-width: 1.5px 0 0 1.5px; border-radius: 3px 0 0 0; }
-.corner-ornament.tr { top: 12px; right: 12px; border-width: 1.5px 1.5px 0 0; border-radius: 0 3px 0 0; }
-.corner-ornament.bl { bottom: 12px; left: 12px; border-width: 0 0 1.5px 1.5px; border-radius: 0 0 0 3px; }
-.corner-ornament.br { bottom: 12px; right: 12px; border-width: 0 1.5px 1.5px 0; border-radius: 0 0 3px 0; }
+.corner-ornament.tl { top: 14px; left: 14px; border-width: 1.5px 0 0 1.5px; border-radius: 3px 0 0 0; }
+.corner-ornament.tr { top: 14px; right: 14px; border-width: 1.5px 1.5px 0 0; border-radius: 0 3px 0 0; }
+.corner-ornament.bl { bottom: 14px; left: 14px; border-width: 0 0 1.5px 1.5px; border-radius: 0 0 0 3px; }
+.corner-ornament.br { bottom: 14px; right: 14px; border-width: 0 1.5px 1.5px 0; border-radius: 0 0 3px 0; }
 
-/* Gold Icon Medallion */
+/* Watchmaker Double-Ring Gold Icon Medallion */
 .icon-medallion {
-  width: 62px; height: 62px;
+  position: relative;
+  width: 66px; height: 66px;
   margin: 0 auto 16px;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, rgba(212, 175, 55, 0.2), rgba(16, 13, 9, 0.95));
-  border: 1px solid rgba(212, 175, 55, 0.42);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), inset 0 0 14px rgba(212, 175, 55, 0.14);
+  background: radial-gradient(circle at 30% 28%, rgba(246, 223, 150, 0.24), rgba(18, 14, 9, 0.98) 72%);
+  border: 1.5px solid rgba(212, 175, 55, 0.55);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.65),
+    0 0 0 4px rgba(212, 175, 55, 0.07),
+    inset 0 1px 4px rgba(255, 243, 204, 0.25);
   display: flex; align-items: center; justify-content: center;
   transition: transform 0.4s var(--ease), border-color 0.4s var(--ease), box-shadow 0.4s var(--ease);
 }
+.icon-medallion::after {
+  content: '';
+  position: absolute; inset: 4px;
+  border-radius: 50%;
+  border: 1px dashed rgba(246, 223, 150, 0.28);
+  pointer-events: none;
+}
 .ach-frame:hover .icon-medallion,
 .stat-card:hover .icon-medallion {
-  transform: scale(1.1) translateY(-2px);
+  transform: scale(1.12) translateY(-3px);
   border-color: var(--gold-light);
-  box-shadow: 0 8px 26px rgba(212, 175, 55, 0.28), inset 0 0 18px rgba(246, 223, 150, 0.2);
+  box-shadow:
+    0 12px 30px rgba(212, 175, 55, 0.34),
+    0 0 0 5px rgba(212, 175, 55, 0.14),
+    inset 0 1px 6px rgba(255, 245, 212, 0.38);
 }
 .ach-medal, .stat-icon {
   font-size: 28px;
@@ -606,18 +593,31 @@ html, body {
   text-shadow: 0 0 10px rgba(246, 223, 150, 0.7);
 }
 
-/* Avatar frame — astrolabe dual-halo */
+/* Avatar frame — Swiss horology triple-ring astrolabe */
 .avatar-ring-wrapper {
   position: relative;
   width: 210px; height: 210px;
   margin-bottom: 26px;
   animation: float3D 4.5s ease-in-out infinite;
 }
+.avatar-dial-ticks {
+  position: absolute; inset: -34px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(246, 223, 150, 0.42) 0deg 1deg,
+    transparent 1deg 10deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 67%, #000 68%, #000 72%, transparent 73%);
+  mask-image: radial-gradient(circle, transparent 67%, #000 68%, #000 72%, transparent 73%);
+  animation: spin 45s linear infinite;
+  pointer-events: none;
+}
 .avatar-halo {
   position: absolute; inset: -22px;
   border-radius: 50%;
-  border: 1px solid rgba(212, 175, 55, 0.22);
-  box-shadow: 0 0 45px rgba(212, 175, 55, 0.18);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  box-shadow: 0 0 55px rgba(212, 175, 55, 0.22);
   animation: spinReverse 18s linear infinite;
 }
 .avatar-halo::before {
@@ -903,16 +903,19 @@ html, body {
   border-color: var(--gold-light);
 }
 
-/* ═══ WALL TITLE — GALLERY PLAQUE ═══ */
+/* ═══ WALL TITLE — SCULPTED MUSEUM BRASS PLAQUE ═══ */
 .wall-title-frame {
   position: relative;
   display: inline-flex; align-items: center; justify-content: center; gap: 16px;
-  padding: 11px 32px;
-  margin-bottom: 12px;
+  padding: 12px 36px;
+  margin-bottom: 14px;
   border-radius: 999px;
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(14, 11, 8, 0.85));
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(246, 223, 150, 0.2);
+  border: 1px solid rgba(246, 223, 150, 0.45);
+  background: linear-gradient(160deg, rgba(212, 175, 55, 0.16), rgba(16, 12, 8, 0.94) 65%);
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.6),
+    0 0 0 4px rgba(212, 175, 55, 0.06),
+    inset 0 1px 0 rgba(255, 244, 200, 0.28);
 }
 .wall-title-frame::before,
 .wall-title-frame::after {
@@ -1107,16 +1110,27 @@ html, body {
   margin-bottom: 22px;
 }
 .project-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.38);
+  background: rgba(212, 175, 55, 0.08);
   font-family: var(--font-tech);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--gold-light);
-  transition: transform 0.3s var(--ease);
+  transition: all 0.35s var(--ease);
 }
 .project-showcase-card:hover .project-card-cta {
-  transform: translateX(6px);
+  transform: translateX(4px);
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  border-color: var(--gold-light);
+  color: #120d06;
+  box-shadow: 0 8px 24px rgba(212, 175, 55, 0.32);
 }
 
 /* Project Detail View */
@@ -1216,10 +1230,19 @@ html, body {
   opacity: 0.85;
 }
 
-.gold-frame .frame-border { border-color: rgba(246, 223, 150, 0.55); }
-.silver-frame .frame-border { border-color: rgba(203, 213, 225, 0.42); }
-.bronze-frame .frame-border { border-color: rgba(217, 138, 72, 0.48); }
-.cert-frame .frame-border { border-color: rgba(212, 175, 55, 0.34); }
+.gold-frame .frame-border {
+  border-color: rgba(246, 223, 150, 0.65);
+  background: linear-gradient(160deg, rgba(42, 32, 18, 0.94) 0%, rgba(16, 12, 8, 0.98) 100%);
+}
+.silver-frame .frame-border {
+  border-color: rgba(214, 224, 236, 0.48);
+  background: linear-gradient(160deg, rgba(28, 31, 36, 0.92) 0%, rgba(14, 13, 12, 0.98) 100%);
+}
+.bronze-frame .frame-border {
+  border-color: rgba(224, 148, 86, 0.52);
+  background: linear-gradient(160deg, rgba(38, 25, 16, 0.94) 0%, rgba(15, 11, 8, 0.98) 100%);
+}
+.cert-frame .frame-border { border-color: rgba(212, 175, 55, 0.38); }
 
 /* ═══ ACHIEVEMENTS STATS (WALL 6) ═══ */
 .stats-grid {
@@ -1238,20 +1261,22 @@ html, body {
 }
 .stat-card:hover {
   transform: translateY(-6px) scale(1.02);
-  border-color: rgba(246, 223, 150, 0.72);
-  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.75), 0 0 40px rgba(212, 175, 55, 0.18);
+  border-color: rgba(246, 223, 150, 0.78);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.78), 0 0 44px rgba(212, 175, 55, 0.22);
 }
 .stat-number {
   font-family: var(--font-display);
   font-size: 48px;
   font-weight: 800;
-  background: linear-gradient(180deg, #fff6d2 0%, var(--gold-light) 55%, var(--gold) 100%);
+  background: linear-gradient(180deg, #fff8dc 0%, var(--gold-light) 55%, var(--gold) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
   line-height: 1;
-  margin-bottom: 10px;
-  filter: drop-shadow(0 4px 16px rgba(212, 175, 55, 0.3));
+  padding-bottom: 14px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.24);
+  filter: drop-shadow(0 4px 16px rgba(212, 175, 55, 0.35));
 }
 .stat-label {
   font-family: var(--font-tech);
@@ -1693,11 +1718,6 @@ html, body {
   50% { box-shadow: 0 10px 36px rgba(246, 223, 150, 0.48), 0 0 22px rgba(212, 175, 55, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
 }
 
-/* Hide custom cursor on touch/coarse pointer devices */
-@media (hover: none), (pointer: coarse) {
-  .cursor-ring, .cursor-dot { display: none !important; }
-}
-
 /* ═══════════════════════════════════════════
    RESPONSIVE — TABLET & MOBILE PERFECTION
    ═══════════════════════════════════════════ */
@@ -1727,6 +1747,8 @@ html, body {
   /* Home */
   .home-frames { padding: 88px 18px 88px !important; }
   .avatar-ring-wrapper, .avatar-photo { width: 158px; height: 158px; }
+  .avatar-dial-ticks { inset: -24px; }
+  .avatar-halo { inset: -16px; }
   .typewriter-text { font-size: 12px; letter-spacing: 2px; }
   .tech-icons-row { gap: 10px; }
 
@@ -1781,7 +1803,6 @@ html, body {
   .wall-title-frame h2 { font-size: 11px; letter-spacing: 5px; }
   .brand-crest { top: 16px; left: 16px; padding: 6px 12px 6px 8px; }
   .brand-crest-label { display: none; }
-  .cursor-ring, .cursor-dot { display: none !important; }
   .menu-toggle { top: 16px; right: 16px; width: 44px; height: 44px; }
   .full-menu { top: 70px; right: 16px; }
   .back-to-top { bottom: 16px; right: 16px; width: 40px; height: 40px; font-size: 16px; }

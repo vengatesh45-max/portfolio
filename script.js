@@ -553,44 +553,8 @@ window.forceDownloadResume = function(e) {
     });
   });
 
-  // === BESPOKE LUXURY CURSOR RING & MAGNETIC BUTTONS (DESKTOP) ===
+  // === MAGNETIC BUTTONS (DESKTOP) ===
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    const ring = document.getElementById('cursor-ring');
-    const dot = document.getElementById('cursor-dot');
-
-    if (ring && dot) {
-      let targetX = -100, targetY = -100;
-      let ringX = -100, ringY = -100;
-
-      window.addEventListener('mousemove', (e) => {
-        targetX = e.clientX;
-        targetY = e.clientY;
-        dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
-        ring.classList.add('visible');
-        dot.classList.add('visible');
-      });
-
-      document.addEventListener('mouseleave', () => {
-        ring.classList.remove('visible');
-        dot.classList.remove('visible');
-      });
-
-      function animateCursor() {
-        ringX += (targetX - ringX) * 0.16;
-        ringY += (targetY - ringY) * 0.16;
-        ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
-        requestAnimationFrame(animateCursor);
-      }
-      requestAnimationFrame(animateCursor);
-
-      const interactiveEls = document.querySelectorAll('a, button, .doors, .luxury-card');
-      interactiveEls.forEach(el => {
-        el.addEventListener('mouseenter', () => ring.classList.add('active'));
-        el.addEventListener('mouseleave', () => ring.classList.remove('active'));
-      });
-    }
-
-    // Subtle magnetic attraction on CTA & floating action buttons
     const magnets = document.querySelectorAll('.btn-gold, .menu-toggle, .back-to-top, .brand-crest');
     magnets.forEach(btn => {
       btn.addEventListener('mousemove', (e) => {
