@@ -27,12 +27,20 @@
 
   <!-- ═══ PARTICLES & AMBIENT AURA ═══ -->
   <canvas id="particles"></canvas>
+  <div class="luxury-aura" aria-hidden="true">
+    <span class="aura-orb aura-orb-1"></span>
+    <span class="aura-orb aura-orb-2"></span>
+  </div>
   <div class="ambient-vignette" aria-hidden="true"></div>
+
+  <!-- ═══ CUSTOM LUXURY CURSOR (DESKTOP) ═══ -->
+  <div id="cursor-ring" class="cursor-ring" aria-hidden="true"></div>
+  <div id="cursor-dot" class="cursor-dot" aria-hidden="true"></div>
 
   <!-- ═══ LANDING ═══ -->
   <section id="landing" class="landing">
     <div class="landing-house">
-      <div class="facade">
+      <div class="facade" id="facade">
         <div class="facade-crown">
           <span class="facade-monogram">VP</span>
         </div>
@@ -44,6 +52,7 @@
             <div class="door-studs"><i></i><i></i><i></i><i></i></div>
             <div class="door-handle"></div>
           </div>
+          <div class="door-seam-glow" aria-hidden="true"></div>
           <div class="door door-right">
             <div class="door-panel"><span></span><span></span><span></span><span></span><span></span><span></span></div>
             <div class="door-studs"><i></i><i></i><i></i><i></i></div>
@@ -67,6 +76,12 @@
 
   <!-- ═══ ROOM (cinematic gallery walls) ═══ -->
   <main id="room" class="room-wrapper hidden">
+
+    <!-- Top-Left Brand Crest -->
+    <button id="brand-crest" class="brand-crest" aria-label="Go to top">
+      <span class="brand-crest-mono">VP</span>
+      <span class="brand-crest-label">ATELIER</span>
+    </button>
 
     <!-- Back to Top -->
     <button id="back-to-top" class="back-to-top" aria-label="Back to top">↑</button>

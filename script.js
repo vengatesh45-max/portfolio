@@ -52,15 +52,17 @@
       particles.push({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: Math.random() * 1.4 + 0.3,
-        dx: (Math.random() - 0.5) * 0.18,
-        dy: (Math.random() - 0.5) * 0.18 - 0.06,
-        alpha: Math.random() * 0.3 + 0.08,
+        r: Math.random() * 1.5 + 0.35,
+        dx: (Math.random() - 0.5) * 0.16,
+        dy: (Math.random() - 0.5) * 0.16 - 0.08,
+        baseAlpha: Math.random() * 0.28 + 0.08,
+        phase: Math.random() * Math.PI * 2,
       });
     }
 
-    function draw() {
+    function draw(time) {
       ctx.clearRect(0, 0, w, h);
+      const t = (time || 0) * 0.0018;
       for (const p of particles) {
         p.x += p.dx;
         p.y += p.dy;
@@ -68,15 +70,30 @@
         if (p.x > w) p.x = 0;
         if (p.y < 0) p.y = h;
         if (p.y > h) p.y = 0;
+        const twinkle = p.baseAlpha * (0.6 + 0.4 * Math.sin(t + p.phase));
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(212, 175, 55, ${p.alpha})`;
+        ctx.fillStyle = `rgba(246, 223, 150, ${twinkle.toFixed(3)})`;
         ctx.fill();
       }
       requestAnimationFrame(draw);
     }
-    draw();
+    requestAnimationFrame(draw);
   })();
+
+  // ─── FACADE 3D PARALLAX BEFORE ENTRY (DESKTOP) ───
+  const facade = document.getElementById('facade');
+  if (facade && landing && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    landing.addEventListener('mousemove', (e) => {
+      if (hasEntered) return;
+      const x = (e.clientX / window.innerWidth - 0.5) * 10;
+      const y = (e.clientY / window.innerHeight - 0.5) * -10;
+      facade.style.transform = `rotateX(${y}deg) rotateY(${x}deg)`;
+    });
+    landing.addEventListener('mouseleave', () => {
+      facade.style.transform = '';
+    });
+  }
 
   // ─── INITIALIZE: Only wall-0 is active ───
   walls[0].classList.add('active');
@@ -222,9 +239,15 @@
     }
   });
 
-  // ─── BACK TO TOP ───
+  // ─── BACK TO TOP & BRAND CREST ───
   if (backToTop) {
     backToTop.addEventListener('click', () => {
+      scrollToWall(0);
+    });
+  }
+  const brandCrest = document.getElementById('brand-crest');
+  if (brandCrest) {
+    brandCrest.addEventListener('click', () => {
       scrollToWall(0);
     });
   }
@@ -269,20 +292,32 @@
 })();
 
 // ─── SKILLS INTERACTIVITY ───
+function replayPanelEntrance(el) {
+  if (!el) return;
+  el.classList.remove('luxury-panel-enter');
+  void el.offsetWidth;
+  el.classList.add('luxury-panel-enter');
+}
+
 window.showSkillDetail = function(category) {
   const titleFrame = document.querySelector('.wall-3 .wall-title-frame');
-  if(titleFrame) titleFrame.style.display = 'none';
+  if (titleFrame) titleFrame.style.display = 'none';
   document.getElementById('skills-main-view').style.display = 'none';
   const views = document.querySelectorAll('.skill-detail-view');
   views.forEach(v => v.style.display = 'none');
   const activeView = document.getElementById('skill-detail-' + category);
-  if(activeView) activeView.style.display = 'flex';
+  if (activeView) {
+    activeView.style.display = 'flex';
+    replayPanelEntrance(activeView);
+  }
 };
 
 window.hideSkillDetail = function() {
   const titleFrame = document.querySelector('.wall-3 .wall-title-frame');
   if (titleFrame) titleFrame.style.display = '';
-  document.getElementById('skills-main-view').style.display = 'flex';
+  const mainView = document.getElementById('skills-main-view');
+  mainView.style.display = 'flex';
+  replayPanelEntrance(mainView);
   const views = document.querySelectorAll('.skill-detail-view');
   views.forEach(v => v.style.display = 'none');
 };
@@ -293,11 +328,16 @@ window.showProjectDetail = function(projectId) {
   const views = document.querySelectorAll('.project-detail-view');
   views.forEach(v => v.style.display = 'none');
   const activeView = document.getElementById('project-detail-' + projectId);
-  if(activeView) activeView.style.display = 'flex';
+  if (activeView) {
+    activeView.style.display = 'flex';
+    replayPanelEntrance(activeView);
+  }
 };
 
 window.hideProjectDetail = function() {
-  document.getElementById('projects-main-view').style.display = 'flex';
+  const mainView = document.getElementById('projects-main-view');
+  mainView.style.display = 'flex';
+  replayPanelEntrance(mainView);
   const views = document.querySelectorAll('.project-detail-view');
   views.forEach(v => v.style.display = 'none');
 };
@@ -395,6 +435,9 @@ window.forceDownloadResume = function(e) {
           
           if (progress < 1) {
             requestAnimationFrame(update);
+          } else {
+            const card = el.closest('.stat-card');
+            if (card) card.classList.add('stat-pop');
           }
         }
         requestAnimationFrame(update);
@@ -509,4 +552,56 @@ window.forceDownloadResume = function(e) {
       card.style.transform = '';
     });
   });
+
+  // === BESPOKE LUXURY CURSOR RING & MAGNETIC BUTTONS (DESKTOP) ===
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const ring = document.getElementById('cursor-ring');
+    const dot = document.getElementById('cursor-dot');
+
+    if (ring && dot) {
+      let targetX = -100, targetY = -100;
+      let ringX = -100, ringY = -100;
+
+      window.addEventListener('mousemove', (e) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+        dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+        ring.classList.add('visible');
+        dot.classList.add('visible');
+      });
+
+      document.addEventListener('mouseleave', () => {
+        ring.classList.remove('visible');
+        dot.classList.remove('visible');
+      });
+
+      function animateCursor() {
+        ringX += (targetX - ringX) * 0.16;
+        ringY += (targetY - ringY) * 0.16;
+        ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+        requestAnimationFrame(animateCursor);
+      }
+      requestAnimationFrame(animateCursor);
+
+      const interactiveEls = document.querySelectorAll('a, button, .doors, .luxury-card');
+      interactiveEls.forEach(el => {
+        el.addEventListener('mouseenter', () => ring.classList.add('active'));
+        el.addEventListener('mouseleave', () => ring.classList.remove('active'));
+      });
+    }
+
+    // Subtle magnetic attraction on CTA & floating action buttons
+    const magnets = document.querySelectorAll('.btn-gold, .menu-toggle, .back-to-top, .brand-crest');
+    magnets.forEach(btn => {
+      btn.addEventListener('mousemove', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const relX = (e.clientX - rect.left - rect.width / 2) * 0.22;
+        const relY = (e.clientY - rect.top - rect.height / 2) * 0.22;
+        btn.style.transform = `translate(${relX}px, ${relY}px)`;
+      });
+      btn.addEventListener('mouseleave', () => {
+        btn.style.transform = '';
+      });
+    });
+  }
 })();
