@@ -309,7 +309,7 @@ window.hideProjectDetail = function () {
 // ─── RESUME DOWNLOAD (Force Mobile Download) ───
 window.forceDownloadResume = function (e) {
   e.preventDefault();
-  const url = e.currentTarget.getAttribute('href') || 'Vengatesh_Perumal_Resume.pdf';
+  const url = e.currentTarget.getAttribute('href') || 'resume.pdf';
   const btn = e.currentTarget;
   const originalText = btn.innerText;
   btn.innerText = 'Downloading...';
