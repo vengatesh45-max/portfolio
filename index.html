@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vengatesh Perumal — Portfolio</title>
-  <meta name="description" content="Portfolio of Vengatesh Perumal S — CSE student, competitive programmer, and developer." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vengatesh Perumal — 3D Luxury Art Museum</title>
+  <meta name="description" content="Interactive 3D Luxury Digital Art Museum portfolio of Vengatesh Perumal S." />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,7 +13,7 @@
 </head>
 <body>
 
-  <!-- ═══ CURATED PRELOADER ═══ -->
+  <!-- ═══ MUSEUM PRELOADER ═══ -->
   <div id="loader" class="loader" aria-hidden="true">
     <div class="loader-inner">
       <div class="loader-seal">
@@ -23,24 +23,18 @@
         </svg>
         <span class="loader-monogram">VP</span>
       </div>
-      <p class="loader-text">Vengatesh Perumal · Portfolio</p>
+      <p class="loader-text">Preparing Gallery Architecture</p>
     </div>
   </div>
 
-  <!-- ═══ TACTILE PAPER GRAIN & AMBIENT LIGHT ═══ -->
-  <div class="grain-overlay" aria-hidden="true"></div>
-  <canvas id="particles" aria-hidden="true"></canvas>
-
-  <!-- ═══ LANDING THRESHOLD (SIGNATURE PORTAL) ═══ -->
+  <!-- ═══ ENTRANCE PORTAL ═══ -->
   <section id="landing" class="landing">
     <div class="landing-house">
       <div class="facade" id="facade">
-        <div class="facade-crown">
-          <span class="facade-monogram">VP</span>
-        </div>
+        <div class="facade-crown"><span class="facade-monogram">VP</span></div>
         <div class="facade-name">VENGATESH PERUMAL</div>
-        <div class="facade-sub">SOFTWARE · SYSTEMS · AI</div>
-        <div class="doors" id="doors" role="button" tabindex="0" aria-label="Enter portfolio">
+        <div class="facade-sub">PRIVATE DIGITAL ART MUSEUM</div>
+        <div class="doors" id="doors" role="button" tabindex="0" aria-label="Open museum doors">
           <div class="door door-left">
             <div class="door-flutes"><span></span><span></span><span></span></div>
             <div class="door-handle"></div>
@@ -53,707 +47,441 @@
         </div>
         <div class="door-glow"></div>
       </div>
-      <p class="tap-text" id="tap-text">Enter the Atelier</p>
+      <p class="tap-text" id="tap-text">Click Doors to Enter the Museum</p>
     </div>
   </section>
 
-  <!-- ═══ PORTAL LIGHT VEIL ═══ -->
-  <div id="light-burst" class="light-burst" aria-hidden="true"></div>
+  <!-- ═══ 3D MUSEUM CANVAS ═══ -->
+  <canvas id="museum-canvas" aria-label="3D Luxury Digital Art Museum Corridor"></canvas>
+  <div class="cinematic-vignette" aria-hidden="true"></div>
 
-  <!-- ═══ TOP PROGRESS HAIRLINE ═══ -->
-  <div class="scroll-progress" id="scroll-progress"></div>
-
-  <!-- ═══ EXHIBITION WORKSPACE ═══ -->
-  <main id="room" class="room-wrapper hidden">
-
-    <!-- Top Architectural Header -->
-    <header class="atelier-header">
-      <button id="brand-crest" class="brand-crest" aria-label="Go to Home">
-        <span class="brand-crest-mono">VP</span>
-        <span class="brand-crest-text">Vengatesh Perumal</span>
+  <!-- ═══ MINIMAL MUSEUM HUD ═══ -->
+  <div id="museum-hud" class="museum-hud hidden">
+    <header class="hud-top">
+      <button type="button" id="hud-home" class="hud-brand" aria-label="Return to museum entrance">
+        <span class="hud-mono">VP</span>
+        <span class="hud-brand-text">
+          <strong>Vengatesh Perumal</strong>
+          <small>Private Art Gallery</small>
+        </span>
       </button>
 
-      <div class="header-right">
-        <div class="room-counter" id="room-counter" aria-live="polite">
-          <span id="room-num">01</span>
-          <span class="room-sep">/</span>
-          <span class="room-total">09</span>
-          <span class="room-name-sep">·</span>
-          <span id="room-label">Home</span>
-        </div>
-        <button id="menu-toggle" class="menu-toggle" aria-label="Toggle Menu" aria-expanded="false">
-          <span class="menu-toggle-label">Index</span>
-          <div class="hamburger"></div>
+      <div class="hud-top-actions">
+        <a href="resume.pdf" download="Vengatesh_Perumal_Resume.pdf" target="_blank" class="hud-cv-btn" onclick="forceDownloadResume(event)">↓ Resume</a>
+        <button type="button" id="menu-toggle" class="hud-index-btn" aria-label="Toggle gallery directory" aria-expanded="false">
+          <span>Collection</span>
+          <i class="hamburger"></i>
         </button>
       </div>
     </header>
 
-    <!-- Back to Top (Mobile) -->
-    <button id="back-to-top" class="back-to-top" aria-label="Back to top">↑</button>
-
-    <!-- Full-Height Folio Index Drawer -->
-    <nav id="full-menu" class="full-menu" aria-label="Portfolio sections">
-      <div class="menu-header">EXHIBITION INDEX</div>
-      <div class="menu-inner">
-        <button class="wn-btn active" data-wall="0"><span>01</span> Home</button>
-        <button class="wn-btn" data-wall="1"><span>02</span> About Me</button>
-        <button class="wn-btn" data-wall="2"><span>03</span> Academic</button>
-        <button class="wn-btn" data-wall="3"><span>04</span> Skills</button>
-        <button class="wn-btn" data-wall="4"><span>05</span> Projects</button>
-        <button class="wn-btn" data-wall="5"><span>06</span> Awards</button>
-        <button class="wn-btn" data-wall="6"><span>07</span> Achievements</button>
-        <button class="wn-btn" data-wall="7"><span>08</span> Certificates</button>
-        <button class="wn-btn" data-wall="8"><span>09</span> Contact</button>
+    <!-- Gallery Directory Drawer -->
+    <nav id="gallery-directory" class="gallery-directory" aria-label="Nine museum artworks">
+      <div class="dir-header">EXHIBITION CATALOGUE · 09 WORKS</div>
+      <div class="dir-list">
+        <button type="button" class="dir-item" data-artwork="0"><span>01</span><em>About Me</em><small>Left · Bay I</small></button>
+        <button type="button" class="dir-item" data-artwork="1"><span>02</span><em>Education</em><small>Right · Bay I</small></button>
+        <button type="button" class="dir-item" data-artwork="2"><span>03</span><em>Skills</em><small>Left · Bay II</small></button>
+        <button type="button" class="dir-item" data-artwork="3"><span>04</span><em>Projects</em><small>Right · Bay II</small></button>
+        <button type="button" class="dir-item" data-artwork="4"><span>05</span><em>Awards</em><small>Left · Bay III</small></button>
+        <button type="button" class="dir-item" data-artwork="5"><span>06</span><em>Certificates</em><small>Right · Bay III</small></button>
+        <button type="button" class="dir-item" data-artwork="6"><span>07</span><em>Achievements</em><small>Left · Bay IV</small></button>
+        <button type="button" class="dir-item" data-artwork="7"><span>08</span><em>Experience</em><small>Right · Bay IV</small></button>
+        <button type="button" class="dir-item" data-artwork="8"><span>09</span><em>Contact</em><small>Sanctum · End</small></button>
       </div>
     </nav>
 
-    <!-- Desktop Chapter Scrubbing Bar -->
-    <nav class="chapter-bar" id="chapter-bar" aria-label="Room navigation">
-      <button type="button" class="chapter-arrow" id="prev-wall" aria-label="Previous section">←</button>
-      <div class="chapter-dots" id="side-rail">
-        <button class="rail-dot active" data-wall="0" data-label="Home" aria-label="Home">01</button>
-        <button class="rail-dot" data-wall="1" data-label="About" aria-label="About Me">02</button>
-        <button class="rail-dot" data-wall="2" data-label="Academic" aria-label="Academic">03</button>
-        <button class="rail-dot" data-wall="3" data-label="Skills" aria-label="Skills">04</button>
-        <button class="rail-dot" data-wall="4" data-label="Projects" aria-label="Projects">05</button>
-        <button class="rail-dot" data-wall="5" data-label="Awards" aria-label="Awards">06</button>
-        <button class="rail-dot" data-wall="6" data-label="Achievements" aria-label="Achievements">07</button>
-        <button class="rail-dot" data-wall="7" data-label="Certificates" aria-label="Certificates">08</button>
-        <button class="rail-dot" data-wall="8" data-label="Contact" aria-label="Contact">09</button>
+    <!-- Hover Artwork Plaque Tooltip -->
+    <div id="hover-plaque" class="hover-plaque" aria-hidden="true">
+      <span id="hover-plaque-num">NO. 01</span>
+      <strong id="hover-plaque-title">About Me</strong>
+      <small>Click to Approach</small>
+    </div>
+
+    <!-- Bottom Corridor Guide & Progress -->
+    <footer class="hud-bottom" id="hud-bottom">
+      <div class="hud-controls-hint" id="controls-hint">
+        <span>Scroll / Drag to Walk</span>
+        <span class="hint-sep">·</span>
+        <span>↑ ↓ W S Keys</span>
+        <span class="hint-sep">·</span>
+        <span>Click Any Painting to Inspect</span>
       </div>
-      <button type="button" class="chapter-arrow" id="next-wall" aria-label="Next section">→</button>
-    </nav>
+      <div class="corridor-track-wrap">
+        <button type="button" id="step-back" class="corridor-step" aria-label="Walk backward">←</button>
+        <div class="corridor-track" id="corridor-track" title="Click to walk along gallery">
+          <div class="corridor-fill" id="corridor-fill"></div>
+          <button type="button" class="track-pip" data-artwork="0" style="left: 13%" title="01 · About Me"></button>
+          <button type="button" class="track-pip" data-artwork="1" style="left: 20%" title="02 · Education"></button>
+          <button type="button" class="track-pip" data-artwork="2" style="left: 35%" title="03 · Skills"></button>
+          <button type="button" class="track-pip" data-artwork="3" style="left: 42%" title="04 · Projects"></button>
+          <button type="button" class="track-pip" data-artwork="4" style="left: 58%" title="05 · Awards"></button>
+          <button type="button" class="track-pip" data-artwork="5" style="left: 65%" title="06 · Certificates"></button>
+          <button type="button" class="track-pip" data-artwork="6" style="left: 81%" title="07 · Achievements"></button>
+          <button type="button" class="track-pip" data-artwork="7" style="left: 88%" title="08 · Experience"></button>
+          <button type="button" class="track-pip" data-artwork="8" style="left: 98%" title="09 · Contact"></button>
+        </div>
+        <button type="button" id="step-forward" class="corridor-step" aria-label="Walk forward">→</button>
+      </div>
+    </footer>
+  </div>
 
-    <!-- ═══ GALLERY STAGE ═══ -->
-    <div class="room-perspective">
-      <div class="room-cube" id="room-cube">
+  <!-- ═══ EXHIBITION PANEL (REVEALED WHEN CAMERA REACHES A PAINTING) ═══ -->
+  <aside id="exhibition-panel" class="exhibition-panel" aria-hidden="true">
+    <div class="exhibition-header">
+      <div class="ex-meta">
+        <span id="ex-plate-num">WORK NO. 01</span>
+        <span class="ex-wall-tag" id="ex-wall-tag">LEFT GALLERY WALL</span>
+      </div>
+      <button type="button" id="back-to-gallery" class="back-gallery-btn">← Back to Gallery</button>
+    </div>
 
-        <!-- ══ ROOM 01: HOME (EDITORIAL HERO) ══ -->
-        <section class="wall wall-0 active in-view" data-title="Home">
-          <div class="wall-surface">
-            <div class="wall-frames home-frames">
-              <div class="hero-editorial">
-                <div class="hero-copy-col">
-                  <div class="avatar-status">
-                    <span class="status-dot"></span> Available for Opportunities
-                  </div>
-                  <p class="hero-kicker">Portfolio of</p>
-                  <h1 class="hero-title">
-                    Vengatesh<br />
-                    <span class="hero-title-italic">Perumal S</span>
-                  </h1>
-                  <div class="typewriter-wrapper">
-                    <span class="typewriter-prefix">Discipline —</span>
-                    <span class="typewriter-text" id="typewriter"></span>
-                  </div>
-                  <p class="hero-statement">
-                    Computer Science undergraduate crafting algorithmic solutions, full-stack web architectures, and predictive systems.
-                  </p>
-                  <div class="hero-cta-row">
-                    <button type="button" class="btn-brass wn-btn-footer" data-wall="4">Selected Works →</button>
-                    <a href="resume.pdf" download="Vengatesh_Perumal_Resume.pdf" target="_blank" class="btn-editorial-outline" onclick="forceDownloadResume(event)">↓ Download CV</a>
-                  </div>
-                </div>
+    <div class="exhibition-body" id="exhibition-body">
 
-                <div class="hero-portrait-col">
-                  <figure class="portrait-mat">
-                    <div class="portrait-ring-orbit" aria-hidden="true"></div>
-                    <img src="profile.jpg" alt="Vengatesh Perumal" class="avatar-photo" />
-                    <figcaption class="portrait-caption">
-                      <span>B.E. CSE · 2024–2028</span>
-                      <span>Dindigul, India</span>
-                    </figcaption>
-                  </figure>
-                </div>
-              </div>
+      <!-- 01: ABOUT ME -->
+      <section class="ex-content" data-panel="0">
+        <h2 class="ex-title">About Me</h2>
+        <p class="ex-subtitle">Vengatesh Perumal S · B.E. Computer Science &amp; Engineering</p>
+        <p class="ex-role-line">Aspiring Software Developer · Competitive Programmer · AI &amp; Web Enthusiast</p>
+        <div class="ex-rule"></div>
+        <p class="ex-lead">
+          Passionate CSE student focused on competitive programming, web development, and AI. I enjoy solving challenging problems, building innovative solutions, and continuously exploring new technologies.
+        </p>
 
-              <div class="scroll-cue" id="hero-next-cue">
-                <span>Scroll or Use Arrows to Explore</span>
-                <span class="scroll-cue-line"></span>
-              </div>
-            </div>
+        <div class="ex-block">
+          <span class="ex-label">Signature Stack</span>
+          <div class="ex-chips">
+            <span>Java</span><span>C</span><span>JavaScript</span><span>React</span><span>HTML / CSS</span><span>SQL</span><span>Git</span>
           </div>
-        </section>
+        </div>
 
-        <!-- ══ ROOM 02: ABOUT ME ══ -->
-        <section class="wall wall-1" data-title="About Me">
-          <div class="wall-surface">
-            <div class="wall-frames about-frames">
-              <div class="section-heading">
-                <span class="section-index">02 // PROFILE</span>
-                <h2>About Me</h2>
-              </div>
+        <div class="ex-block">
+          <span class="ex-label">Currently</span>
+          <p class="ex-copy">Strengthening my problem-solving skills, building real-world web projects, and exploring AI technologies.</p>
+        </div>
 
-              <div class="about-spread">
-                <div class="about-manifesto">
-                  <h3 class="frame-name">Vengatesh Perumal S</h3>
-                  <p class="frame-role">
-                    B.E. Computer Science &amp; Engineering
-                    <span class="typing-text">Aspiring Software Developer · Competitive Programmer · AI &amp; Web Enthusiast</span>
-                  </p>
-                  <div class="editorial-rule"></div>
-                  <p class="frame-desc about-bio">
-                    Passionate CSE student focused on competitive programming, web development, and AI. I enjoy solving challenging problems, building innovative solutions, and continuously exploring new technologies.
-                  </p>
-                  <div class="about-actions">
-                    <a href="resume.pdf" download="Vengatesh_Perumal_Resume.pdf" target="_blank" class="btn-brass" onclick="forceDownloadResume(event)">↓ Download Resume</a>
-                    <div class="social-links-row">
-                      <a href="https://github.com/vengatesh45-max" target="_blank" class="social-pill" title="GitHub">GH</a>
-                      <a href="https://leetcode.com/u/vengateshperumal/" target="_blank" class="social-pill" title="LeetCode">LC</a>
-                      <a href="https://www.linkedin.com/in/vengatesh-perumal-s-ba8027330?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" class="social-pill" title="LinkedIn">IN</a>
-                      <a href="mailto:vengateshperumal522007@gmail.com" class="social-pill" title="Email">✉</a>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="about-ledger">
-                  <div class="ledger-row">
-                    <span class="ledger-key">Tech Stack</span>
-                    <div class="ledger-chips">
-                      <span class="ed-chip">Java</span>
-                      <span class="ed-chip">C</span>
-                      <span class="ed-chip">JavaScript</span>
-                      <span class="ed-chip">React</span>
-                      <span class="ed-chip">HTML / CSS</span>
-                      <span class="ed-chip">SQL</span>
-                      <span class="ed-chip">Git</span>
-                    </div>
-                  </div>
-
-                  <div class="ledger-row">
-                    <span class="ledger-key">Currently</span>
-                    <p class="ledger-val">Strengthening my problem-solving skills, building real-world web projects, and exploring AI technologies.</p>
-                  </div>
-
-                  <div class="ledger-row">
-                    <span class="ledger-key">Core Focus</span>
-                    <p class="ledger-val">Data Structures &amp; Algorithms · Full-Stack Web Engineering · Predictive Systems</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+        <div class="ex-actions">
+          <a href="resume.pdf" download="Vengatesh_Perumal_Resume.pdf" target="_blank" class="btn-museum-gold" onclick="forceDownloadResume(event)">↓ Download Resume</a>
+          <div class="ex-socials">
+            <a href="https://github.com/vengatesh45-max" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://leetcode.com/u/vengateshperumal/" target="_blank" rel="noopener">LeetCode</a>
+            <a href="https://www.linkedin.com/in/vengatesh-perumal-s-ba8027330?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="mailto:vengateshperumal522007@gmail.com">Email</a>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- ══ ROOM 03: ACADEMIC ══ -->
-        <section class="wall wall-2" data-title="Academic">
-          <div class="wall-surface">
-            <div class="wall-frames academic-frames">
-              <div class="section-heading">
-                <span class="section-index">03 // EDUCATION</span>
-                <h2>Academic Ledger</h2>
-              </div>
+      <!-- 02: EDUCATION -->
+      <section class="ex-content" data-panel="1">
+        <h2 class="ex-title">Education</h2>
+        <p class="ex-subtitle">Academic Pedigree &amp; Milestones</p>
+        <div class="ex-rule"></div>
 
-              <div class="academic-ledger-grid">
-                <article class="academic-pillar">
-                  <div class="pillar-top">
-                    <span class="pillar-era">2024 – 2028</span>
-                    <span class="pillar-node"></span>
-                  </div>
-                  <div class="pillar-metric">8.17<small>/ 10 CGPA</small></div>
-                  <h3 class="pillar-inst">PSNA College of Engineering and Technology</h3>
-                  <p class="pillar-deg">B.E. Computer Science &amp; Engineering</p>
-                </article>
-
-                <article class="academic-pillar">
-                  <div class="pillar-top">
-                    <span class="pillar-era">Higher Secondary · 2023 – 2024</span>
-                    <span class="pillar-node"></span>
-                  </div>
-                  <div class="pillar-metric">85.5<small>%</small></div>
-                  <h3 class="pillar-inst">Devanger Hr. Sec. School</h3>
-                  <p class="pillar-deg">Higher Secondary Certificate (HSC)</p>
-                </article>
-
-                <article class="academic-pillar">
-                  <div class="pillar-top">
-                    <span class="pillar-era">Secondary · 2021 – 2022</span>
-                    <span class="pillar-node"></span>
-                  </div>
-                  <div class="pillar-metric">86<small>%</small></div>
-                  <h3 class="pillar-inst">Devanger Hr. Sec. School</h3>
-                  <p class="pillar-deg">Secondary School Leaving Certificate (SSLC)</p>
-                </article>
-              </div>
+        <div class="ex-ledger">
+          <article class="ex-ledger-item">
+            <div class="ex-ledger-top">
+              <span class="ex-era">2024 – 2028</span>
+              <strong class="ex-metric">CGPA: 8.17 / 10</strong>
             </div>
-          </div>
-        </section>
+            <h3>PSNA College of Engineering and Technology</h3>
+            <p>B.E. Computer Science &amp; Engineering · Dindigul, Tamil Nadu</p>
+          </article>
 
-        <!-- ══ ROOM 04: SKILLS ══ -->
-        <section class="wall wall-3" data-title="Skills">
-          <div class="wall-surface">
-            <div class="wall-frames skills-frames">
-              <div class="section-heading" id="skills-heading">
-                <span class="section-index">04 // CAPABILITIES</span>
-                <h2>Technical Disciplines</h2>
-              </div>
-
-              <!-- Main Skills Index -->
-              <div id="skills-main-view" class="skills-main-view">
-                <div class="discipline-table">
-                  <button type="button" class="discipline-row" onclick="showSkillDetail('programming')">
-                    <span class="disc-num">01</span>
-                    <span class="disc-title">Programming</span>
-                    <span class="disc-preview">Java · C · C++ · Python</span>
-                    <span class="disc-arrow">Inspect →</span>
-                  </button>
-                  <button type="button" class="discipline-row" onclick="showSkillDetail('frontend')">
-                    <span class="disc-num">02</span>
-                    <span class="disc-title">Frontend</span>
-                    <span class="disc-preview">HTML · CSS · JavaScript · React.js</span>
-                    <span class="disc-arrow">Inspect →</span>
-                  </button>
-                  <button type="button" class="discipline-row" onclick="showSkillDetail('database')">
-                    <span class="disc-num">03</span>
-                    <span class="disc-title">Database</span>
-                    <span class="disc-preview">MongoDB · SQL</span>
-                    <span class="disc-arrow">Inspect →</span>
-                  </button>
-                  <button type="button" class="discipline-row" onclick="showSkillDetail('coreconcepts')">
-                    <span class="disc-num">04</span>
-                    <span class="disc-title">Core Concepts</span>
-                    <span class="disc-preview">Data Structures &amp; Algorithms · OOP · DBMS · OS</span>
-                    <span class="disc-arrow">Inspect →</span>
-                  </button>
-                  <button type="button" class="discipline-row" onclick="showSkillDetail('tools')">
-                    <span class="disc-num">05</span>
-                    <span class="disc-title">Tools</span>
-                    <span class="disc-preview">Git · GitHub · VS Code</span>
-                    <span class="disc-arrow">Inspect →</span>
-                  </button>
-                  <button type="button" class="discipline-row" onclick="showSkillDetail('softskills')">
-                    <span class="disc-num">06</span>
-                    <span class="disc-title">Softskills</span>
-                    <span class="disc-preview">Problem Solving · Teamwork · Quick Learner · Communication</span>
-                    <span class="disc-arrow">Inspect →</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Skill Detail Views -->
-              <div id="skill-detail-programming" class="skill-detail-view" style="display:none;">
-                <div class="detail-back-bar">
-                  <button type="button" class="btn-editorial-outline detail-back-btn" onclick="hideSkillDetail()">← All Disciplines</button>
-                </div>
-                <h3 class="detail-heading">Programming</h3>
-                <div class="skill-plates-grid">
-                  <div class="skill-plate"><span class="plate-code">01</span><h4>Java</h4></div>
-                  <div class="skill-plate"><span class="plate-code">02</span><h4>C</h4></div>
-                  <div class="skill-plate"><span class="plate-code">03</span><h4>C++</h4></div>
-                  <div class="skill-plate"><span class="plate-code">04</span><h4>Python</h4></div>
-                </div>
-              </div>
-
-              <div id="skill-detail-frontend" class="skill-detail-view" style="display:none;">
-                <div class="detail-back-bar">
-                  <button type="button" class="btn-editorial-outline detail-back-btn" onclick="hideSkillDetail()">← All Disciplines</button>
-                </div>
-                <h3 class="detail-heading">Frontend</h3>
-                <div class="skill-plates-grid">
-                  <div class="skill-plate"><span class="plate-code">01</span><h4>HTML</h4></div>
-                  <div class="skill-plate"><span class="plate-code">02</span><h4>CSS</h4></div>
-                  <div class="skill-plate"><span class="plate-code">03</span><h4>JavaScript</h4></div>
-                  <div class="skill-plate"><span class="plate-code">04</span><h4>React.js</h4></div>
-                </div>
-              </div>
-
-              <div id="skill-detail-database" class="skill-detail-view" style="display:none;">
-                <div class="detail-back-bar">
-                  <button type="button" class="btn-editorial-outline detail-back-btn" onclick="hideSkillDetail()">← All Disciplines</button>
-                </div>
-                <h3 class="detail-heading">Database</h3>
-                <div class="skill-plates-grid">
-                  <div class="skill-plate"><span class="plate-code">01</span><h4>MongoDB</h4></div>
-                  <div class="skill-plate"><span class="plate-code">02</span><h4>SQL</h4></div>
-                </div>
-              </div>
-
-              <div id="skill-detail-coreconcepts" class="skill-detail-view" style="display:none;">
-                <div class="detail-back-bar">
-                  <button type="button" class="btn-editorial-outline detail-back-btn" onclick="hideSkillDetail()">← All Disciplines</button>
-                </div>
-                <h3 class="detail-heading">Core Concepts</h3>
-                <div class="skill-plates-grid">
-                  <div class="skill-plate"><span class="plate-code">01</span><h4>Data Structures and Algorithms</h4></div>
-                  <div class="skill-plate"><span class="plate-code">02</span><h4>Object-Oriented Programming</h4></div>
-                  <div class="skill-plate"><span class="plate-code">03</span><h4>DBMS</h4></div>
-                  <div class="skill-plate"><span class="plate-code">04</span><h4>OS</h4></div>
-                </div>
-              </div>
-
-              <div id="skill-detail-tools" class="skill-detail-view" style="display:none;">
-                <div class="detail-back-bar">
-                  <button type="button" class="btn-editorial-outline detail-back-btn" onclick="hideSkillDetail()">← All Disciplines</button>
-                </div>
-                <h3 class="detail-heading">Tools</h3>
-                <div class="skill-plates-grid">
-                  <div class="skill-plate"><span class="plate-code">01</span><h4>Git</h4></div>
-                  <div class="skill-plate"><span class="plate-code">02</span><h4>GitHub</h4></div>
-                  <div class="skill-plate"><span class="plate-code">03</span><h4>VS Code</h4></div>
-                </div>
-              </div>
-
-              <div id="skill-detail-softskills" class="skill-detail-view" style="display:none;">
-                <div class="detail-back-bar">
-                  <button type="button" class="btn-editorial-outline detail-back-btn" onclick="hideSkillDetail()">← All Disciplines</button>
-                </div>
-                <h3 class="detail-heading">Softskills</h3>
-                <div class="skill-plates-grid">
-                  <div class="skill-plate"><span class="plate-code">01</span><h4>Problem Solving</h4></div>
-                  <div class="skill-plate"><span class="plate-code">02</span><h4>Teamwork</h4></div>
-                  <div class="skill-plate"><span class="plate-code">03</span><h4>Quick Learner</h4></div>
-                  <div class="skill-plate"><span class="plate-code">04</span><h4>Communication</h4></div>
-                </div>
-              </div>
-
+          <article class="ex-ledger-item">
+            <div class="ex-ledger-top">
+              <span class="ex-era">Higher Secondary · 2023 – 2024</span>
+              <strong class="ex-metric">85.5%</strong>
             </div>
-          </div>
-        </section>
+            <h3>Devanger Hr. Sec. School</h3>
+            <p>Higher Secondary Certificate (HSC) · Tamil Nadu</p>
+          </article>
 
-        <!-- ══ ROOM 05: PROJECTS ══ -->
-        <section class="wall wall-4" data-title="Projects">
-          <div class="wall-surface">
-            <div class="wall-frames projects-frames">
-
-              <!-- Main Projects View -->
-              <div id="projects-main-view" class="projects-main-view">
-                <div class="section-heading">
-                  <span class="section-index">05 // SELECTED WORKS</span>
-                  <h2>Flagship Projects</h2>
-                </div>
-                <div class="projects-editorial-grid">
-                  <!-- Project 01 -->
-                  <article class="project-folio" onclick="showProjectDetail('hospital')" role="button" tabindex="0">
-                    <div class="folio-head">
-                      <span class="folio-num">01</span>
-                      <span class="folio-type">Healthcare · Predictive ML</span>
-                    </div>
-                    <h3 class="folio-title">Smart Hospital Queue Management System</h3>
-                    <p class="folio-summary">Automated token allocation, real-time queue tracking, and Machine Learning waiting-time prediction across patient, doctor, and admin dashboards.</p>
-                    <div class="folio-stack">
-                      <span>Java</span><span>MySQL</span><span>HTML</span><span>CSS</span><span>JavaScript</span><span>ML</span>
-                    </div>
-                    <span class="folio-cta">Read Case Study →</span>
-                  </article>
-
-                  <!-- Project 02 -->
-                  <article class="project-folio" onclick="showProjectDetail('smartcampus')" role="button" tabindex="0">
-                    <div class="folio-head">
-                      <span class="folio-num">02</span>
-                      <span class="folio-type">Full-Stack · MERN</span>
-                    </div>
-                    <h3 class="folio-title">Smart Campus Management System</h3>
-                    <p class="folio-summary">Centralized campus platform unifying student &amp; staff records, attendance tracking, events, study materials, and role-based administration.</p>
-                    <div class="folio-stack">
-                      <span>React</span><span>Node.js</span><span>Express.js</span><span>MongoDB</span>
-                    </div>
-                    <span class="folio-cta">Read Case Study →</span>
-                  </article>
-                </div>
-              </div>
-
-              <!-- Project Detail: Smart Hospital Queue Management System -->
-              <div id="project-detail-hospital" class="project-detail-view" style="display:none;">
-                <div class="detail-back-bar">
-                  <button type="button" class="btn-editorial-outline detail-back-btn" onclick="hideProjectDetail()">← Selected Works</button>
-                </div>
-                <div class="case-study-sheet">
-                  <div class="case-study-head">
-                    <span class="section-index">CASE STUDY · 01</span>
-                    <h2 class="case-study-title">Smart Hospital Queue Management System</h2>
-                    <div class="ledger-chips">
-                      <span class="ed-chip">Java</span>
-                      <span class="ed-chip">MySQL</span>
-                      <span class="ed-chip">HTML</span>
-                      <span class="ed-chip">CSS</span>
-                      <span class="ed-chip">JavaScript</span>
-                      <span class="ed-chip">Machine Learning</span>
-                    </div>
-                  </div>
-                  <div class="case-study-body">
-                    <h4 class="case-label">Engineering Highlights</h4>
-                    <ul class="project-bullets">
-                      <li>Developed a web-based hospital queue management system to manage patient registration, doctor availability, appointments, and token generation.</li>
-                      <li>Implemented automated token allocation and real-time queue tracking to streamline patient flow and minimize unnecessary waiting time.</li>
-                      <li>Integrated Machine Learning-based waiting time prediction using historical patient data, queue length, consultation duration, and doctor availability.</li>
-                      <li>Designed patient, doctor, and admin dashboards to monitor queue status, manage appointments, and optimize hospital resource utilization.</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Project Detail: Smart Campus Management System -->
-              <div id="project-detail-smartcampus" class="project-detail-view" style="display:none;">
-                <div class="detail-back-bar">
-                  <button type="button" class="btn-editorial-outline detail-back-btn" onclick="hideProjectDetail()">← Selected Works</button>
-                </div>
-                <div class="case-study-sheet">
-                  <div class="case-study-head">
-                    <span class="section-index">CASE STUDY · 02</span>
-                    <h2 class="case-study-title">Smart Campus Management System</h2>
-                    <div class="ledger-chips">
-                      <span class="ed-chip">React</span>
-                      <span class="ed-chip">Node.js</span>
-                      <span class="ed-chip">Express.js</span>
-                      <span class="ed-chip">MongoDB</span>
-                    </div>
-                  </div>
-                  <div class="case-study-grid">
-                    <div>
-                      <h4 class="case-label">Problem Statement</h4>
-                      <p class="case-copy">Centralizes campus information and services to improve accessibility and reduce manual management.</p>
-                    </div>
-                    <div>
-                      <h4 class="case-label">Architecture</h4>
-                      <p class="case-copy">React frontend communicates with a Node.js/Express REST API, with MongoDB managing application data.</p>
-                    </div>
-                    <div>
-                      <h4 class="case-label">Features</h4>
-                      <p class="case-copy">Student &amp; staff management, attendance tracking, event &amp; announcement management, study material sharing, complaint management, admin dashboard.</p>
-                    </div>
-                    <div>
-                      <h4 class="case-label">Challenges &amp; Future Scope</h4>
-                      <p class="case-copy">Role-based access control, secure REST APIs, and upcoming AI chatbot, smart timetable generation, and placement tracking.</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
+          <article class="ex-ledger-item">
+            <div class="ex-ledger-top">
+              <span class="ex-era">Secondary · 2021 – 2022</span>
+              <strong class="ex-metric">86%</strong>
             </div>
+            <h3>Devanger Hr. Sec. School</h3>
+            <p>Secondary School Leaving Certificate (SSLC) · Tamil Nadu</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 03: SKILLS -->
+      <section class="ex-content" data-panel="2">
+        <h2 class="ex-title">Skills</h2>
+        <p class="ex-subtitle">Technical Disciplines &amp; Core Foundations</p>
+        <div class="ex-rule"></div>
+
+        <div class="ex-skills-grid">
+          <div class="ex-skill-group">
+            <span class="ex-label">01 · Programming</span>
+            <div class="ex-chips"><span>Java</span><span>C</span><span>C++</span><span>Python</span></div>
           </div>
-        </section>
+          <div class="ex-skill-group">
+            <span class="ex-label">02 · Frontend</span>
+            <div class="ex-chips"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>React.js</span></div>
+          </div>
+          <div class="ex-skill-group">
+            <span class="ex-label">03 · Database</span>
+            <div class="ex-chips"><span>MongoDB</span><span>SQL</span></div>
+          </div>
+          <div class="ex-skill-group">
+            <span class="ex-label">04 · Core Concepts</span>
+            <div class="ex-chips"><span>Data Structures &amp; Algorithms</span><span>Object-Oriented Programming</span><span>DBMS</span><span>OS</span></div>
+          </div>
+          <div class="ex-skill-group">
+            <span class="ex-label">05 · Tools</span>
+            <div class="ex-chips"><span>Git</span><span>GitHub</span><span>VS Code</span></div>
+          </div>
+          <div class="ex-skill-group">
+            <span class="ex-label">06 · Softskills</span>
+            <div class="ex-chips"><span>Problem Solving</span><span>Teamwork</span><span>Quick Learner</span><span>Communication</span></div>
+          </div>
+        </div>
+      </section>
 
-        <!-- ══ ROOM 06: AWARDS ══ -->
-        <section class="wall wall-5" data-title="Awards">
-          <div class="wall-surface">
-            <div class="wall-frames awards-frames">
-              <div class="section-heading">
-                <span class="section-index">06 // RECOGNITION</span>
-                <h2>Honor Roll</h2>
-              </div>
+      <!-- 04: PROJECTS -->
+      <section class="ex-content" data-panel="3">
+        <h2 class="ex-title">Projects</h2>
+        <p class="ex-subtitle">Engineered Systems &amp; Case Studies</p>
+        <div class="ex-rule"></div>
 
-              <div class="honor-roll">
-                <a class="honor-row honor-gold" href="https://www.linkedin.com/posts/vengatesh-perumal-s-ba8027330_champions-coding-problemsolving-activity-7436362227323912192-nMF1" target="_blank" rel="noopener">
-                  <span class="honor-rank">1st Place</span>
-                  <div class="honor-main">
-                    <h4>Coding Manic</h4>
-                    <p>ARIVOLI 2K26 — KIOT, Salem</p>
-                  </div>
-                  <span class="honor-ext">View Post ↗</span>
-                </a>
-
-                <a class="honor-row honor-silver" href="https://www.linkedin.com/posts/vengatesh-perumal-s-ba8027330_mescia2k26-technicalsymposium-codingcompetition-activity-7441476831976783872-yZyw" target="_blank" rel="noopener">
-                  <span class="honor-rank">2nd Place</span>
-                  <div class="honor-main">
-                    <h4>Code Combat</h4>
-                    <p>MESCIA 2K26 — KEC, Erode</p>
-                  </div>
-                  <span class="honor-ext">View Post ↗</span>
-                </a>
-
-                <a class="honor-row honor-bronze" href="https://www.linkedin.com/posts/vengatesh-perumal-s-ba8027330_mescia2k26-technicalsymposium-codingcompetition-activity-7441476831976783872-yZyw" target="_blank" rel="noopener">
-                  <span class="honor-rank">3rd Place</span>
-                  <div class="honor-main">
-                    <h4>Tech Clash</h4>
-                    <p>MESCIA 2K26 — KEC, Erode</p>
-                  </div>
-                  <span class="honor-ext">View Post ↗</span>
-                </a>
-
-                <a class="honor-row honor-gold" href="https://www.linkedin.com/posts/vengatesh-perumal-s-ba8027330_cseutsav26-checkmatecoders-unoreverse-activity-7461407616846573568-Id3e" target="_blank" rel="noopener">
-                  <span class="honor-rank">1st Place</span>
-                  <div class="honor-main">
-                    <h4>Checkmate Coders</h4>
-                    <p>CSEUTSAV26 — PSNACET</p>
-                  </div>
-                  <span class="honor-ext">View Post ↗</span>
-                </a>
-
-                <a class="honor-row honor-silver" href="https://www.linkedin.com/posts/vengatesh-perumal-s-ba8027330_achievement-logicbuilding-coding-activity-7491113128189960192-INzU" target="_blank" rel="noopener">
-                  <span class="honor-rank">2nd Place</span>
-                  <div class="honor-main">
-                    <h4>Logic Building</h4>
-                    <p>SYNTAX 2K26 — NSCET, Theni</p>
-                  </div>
-                  <span class="honor-ext">View Post ↗</span>
-                </a>
-              </div>
+        <div class="ex-projects-stack">
+          <article class="ex-project-entry">
+            <div class="ex-proj-head">
+              <span class="ex-era">01 · Healthcare &amp; Machine Learning</span>
+              <h3>Smart Hospital Queue Management System</h3>
             </div>
-          </div>
-        </section>
-
-        <!-- ══ ROOM 07: ACHIEVEMENTS ══ -->
-        <section class="wall wall-6" data-title="Achievements">
-          <div class="wall-surface">
-            <div class="wall-frames achievements-frames">
-              <div class="section-heading">
-                <span class="section-index">07 // MILESTONES</span>
-                <h2>Competitive Standing</h2>
-              </div>
-
-              <div class="monolith-grid">
-                <div class="stat-monolith">
-                  <span class="mono-index">01</span>
-                  <div class="stat-number" data-count="100" data-suffix="+">0+</div>
-                  <div class="mono-rule"></div>
-                  <div class="stat-label">LeetCode Problems Solved</div>
-                </div>
-                <div class="stat-monolith">
-                  <span class="mono-index">02</span>
-                  <div class="stat-number" data-count="250" data-suffix="+">0+</div>
-                  <div class="mono-rule"></div>
-                  <div class="stat-label">CodeChef Problems Solved</div>
-                </div>
-                <div class="stat-monolith">
-                  <span class="mono-index">03</span>
-                  <div class="stat-number" data-count="4" data-suffix="">0</div>
-                  <div class="mono-rule"></div>
-                  <div class="stat-label">Hackathons Participated</div>
-                </div>
-                <div class="stat-monolith">
-                  <span class="mono-index">04</span>
-                  <div class="stat-number" data-count="7" data-suffix="">0</div>
-                  <div class="mono-rule"></div>
-                  <div class="stat-label">Coding Competitions Won</div>
-                </div>
-              </div>
+            <div class="ex-chips">
+              <span>Java</span><span>MySQL</span><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Machine Learning</span>
             </div>
-          </div>
-        </section>
+            <ul class="ex-bullets">
+              <li>Developed a web-based hospital queue management system to manage patient registration, doctor availability, appointments, and token generation.</li>
+              <li>Implemented automated token allocation and real-time queue tracking to streamline patient flow and minimize unnecessary waiting time.</li>
+              <li>Integrated Machine Learning-based waiting time prediction using historical patient data, queue length, consultation duration, and doctor availability.</li>
+              <li>Designed patient, doctor, and admin dashboards to monitor queue status, manage appointments, and optimize hospital resource utilization.</li>
+            </ul>
+          </article>
 
-        <!-- ══ ROOM 08: CERTIFICATES ══ -->
-        <section class="wall wall-7" data-title="Certificates">
-          <div class="wall-surface">
-            <div class="wall-frames certificates-frames">
-              <div class="section-heading">
-                <span class="section-index">08 // CREDENTIALS</span>
-                <h2>Certifications</h2>
-              </div>
-
-              <div class="cert-archival-grid">
-                <article class="cert-plaque">
-                  <span class="cert-issuer-tag">NPTEL · Verified</span>
-                  <h4>DBMS — NPTEL</h4>
-                  <p class="cert-meta">Database Management Systems · Online | 2026</p>
-                </article>
-                <article class="cert-plaque">
-                  <span class="cert-issuer-tag">MongoDB University · Verified</span>
-                  <h4>Intro to MongoDB</h4>
-                  <p class="cert-meta">MongoDB University | 2026</p>
-                </article>
-              </div>
+          <article class="ex-project-entry">
+            <div class="ex-proj-head">
+              <span class="ex-era">02 · Full-Stack MERN</span>
+              <h3>Smart Campus Management System</h3>
             </div>
-          </div>
-        </section>
-
-        <!-- ══ ROOM 09: CONTACT ══ -->
-        <section class="wall wall-8" data-title="Contact">
-          <div class="wall-surface">
-            <div class="wall-frames contact-frames">
-              <div class="section-heading">
-                <span class="section-index">09 // CONCIERGE</span>
-                <h2>Get In Touch</h2>
-              </div>
-
-              <div class="contact-atelier-grid">
-                <div class="contact-info-pane">
-                  <h3 class="contact-lead">Let's build something extraordinary.</h3>
-                  <p class="contact-sub">
-                    Open to internships, full-time roles, and impactful builds. I usually reply within a day.
-                  </p>
-
-                  <div class="ct-links">
-                    <a href="mailto:vengateshperumal522007@gmail.com" class="ct-link"><span class="ct-icon">✉</span> vengateshperumal522007@gmail.com</a>
-                    <a href="https://www.linkedin.com/in/vengatesh-perumal-s-ba8027330?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" class="ct-link"><span class="ct-icon">in</span> LinkedIn</a>
-                    <a href="https://github.com/vengatesh45-max" target="_blank" class="ct-link"><span class="ct-icon">⌘</span> GitHub</a>
-                    <a href="https://leetcode.com/u/vengateshperumal/" target="_blank" class="ct-link"><span class="ct-icon">&lt;/&gt;</span> LeetCode</a>
-                    <a href="tel:7395919142" class="ct-link"><span class="ct-icon">☎</span> +91 7395919142</a>
-                  </div>
-
-                  <div class="quick-jump-wrap">
-                    <span class="case-label">Quick Navigation</span>
-                    <div class="footer-quick-links">
-                      <a href="#" class="quick-pill wn-btn-footer" data-wall="0">Home</a>
-                      <a href="#" class="quick-pill wn-btn-footer" data-wall="1">About</a>
-                      <a href="#" class="quick-pill wn-btn-footer" data-wall="2">Academic</a>
-                      <a href="#" class="quick-pill wn-btn-footer" data-wall="3">Skills</a>
-                      <a href="#" class="quick-pill wn-btn-footer" data-wall="4">Projects</a>
-                      <a href="#" class="quick-pill wn-btn-footer" data-wall="5">Awards</a>
-                      <a href="#" class="quick-pill wn-btn-footer" data-wall="6">Achievements</a>
-                      <a href="#" class="quick-pill wn-btn-footer" data-wall="7">Certificates</a>
-                      <a href="#" class="quick-pill wn-btn-footer" data-wall="8">Contact</a>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="contact-form-pane">
-                  <span class="case-label">Direct Dispatch</span>
-                  <form class="ct-form" id="contact-form" onsubmit="submitContactForm(event)">
-                    <div class="form-field">
-                      <input type="text" name="name" placeholder="Your Name" required />
-                    </div>
-                    <div class="form-field">
-                      <input type="email" name="email" placeholder="Your Email" required />
-                    </div>
-                    <div class="form-field">
-                      <textarea name="message" placeholder="Tell me about your project or opportunity" rows="4" required></textarea>
-                    </div>
-                    <button type="submit" id="contact-btn" class="btn-brass">Send Message →</button>
-                  </form>
-                  <script>
-                    function submitContactForm(e) {
-                      e.preventDefault();
-                      const form = e.target;
-                      const btn = document.getElementById('contact-btn');
-
-                      const data = {
-                        name: form.name.value,
-                        email: form.email.value,
-                        message: form.message.value,
-                        _subject: "New Message from Portfolio!"
-                      };
-
-                      btn.innerText = "Sending...";
-                      btn.style.opacity = "0.7";
-                      btn.disabled = true;
-
-                      fetch("https://formsubmit.co/ajax/vengateshperumal522007@gmail.com", {
-                        method: "POST",
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json'
-                        },
-                        body: JSON.stringify(data)
-                      })
-                      .then(response => response.json())
-                      .then(data => {
-                        btn.innerText = "Sent Successfully ✓";
-                        btn.style.opacity = "1";
-                        form.reset();
-                        setTimeout(() => {
-                          btn.innerText = "Send Message →";
-                          btn.disabled = false;
-                        }, 4000);
-                      })
-                      .catch(error => {
-                        btn.innerText = "Error. Try Again.";
-                        btn.style.opacity = "1";
-                        btn.disabled = false;
-                        setTimeout(() => {
-                          btn.innerText = "Send Message →";
-                        }, 3000);
-                      });
-                    }
-                  </script>
-                </div>
-              </div>
+            <div class="ex-chips">
+              <span>React</span><span>Node.js</span><span>Express.js</span><span>MongoDB</span>
             </div>
-          </div>
-        </section>
+            <ul class="ex-bullets">
+              <li>Centralized platform improving student and staff accessibility for attendance tracking, event announcements, study materials, and complaint management.</li>
+              <li>Built a React frontend communicating with Node.js/Express REST APIs backed by MongoDB and role-based access control.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
 
-      </div><!-- /room-cube -->
-    </div><!-- /room-perspective -->
-  </main>
+      <!-- 05: AWARDS -->
+      <section class="ex-content" data-panel="4">
+        <h2 class="ex-title">Awards</h2>
+        <p class="ex-subtitle">Competitive Honors &amp; Symposium Podiums</p>
+        <div class="ex-rule"></div>
+
+        <div class="ex-honor-list">
+          <a class="ex-honor-item" href="https://www.linkedin.com/posts/vengatesh-perumal-s-ba8027330_champions-coding-problemsolving-activity-7436362227323912192-nMF1" target="_blank" rel="noopener">
+            <span class="ex-rank rank-gold">1st Place</span>
+            <div><strong>Coding Manic</strong><small>ARIVOLI 2K26 — KIOT, Salem</small></div>
+            <span class="ex-ext">↗</span>
+          </a>
+          <a class="ex-honor-item" href="https://www.linkedin.com/posts/vengatesh-perumal-s-ba8027330_mescia2k26-technicalsymposium-codingcompetition-activity-7441476831976783872-yZyw" target="_blank" rel="noopener">
+            <span class="ex-rank rank-silver">2nd Place</span>
+            <div><strong>Code Combat</strong><small>MESCIA 2K26 — KEC, Erode</small></div>
+            <span class="ex-ext">↗</span>
+          </a>
+          <a class="ex-honor-item" href="https://www.linkedin.com/posts/vengatesh-perumal-s-ba8027330_mescia2k26-technicalsymposium-codingcompetition-activity-7441476831976783872-yZyw" target="_blank" rel="noopener">
+            <span class="ex-rank rank-bronze">3rd Place</span>
+            <div><strong>Tech Clash</strong><small>MESCIA 2K26 — KEC, Erode</small></div>
+            <span class="ex-ext">↗</span>
+          </a>
+          <a class="ex-honor-item" href="https://www.linkedin.com/posts/vengatesh-perumal-s-ba8027330_cseutsav26-checkmatecoders-unoreverse-activity-7461407616846573568-Id3e" target="_blank" rel="noopener">
+            <span class="ex-rank rank-gold">1st Place</span>
+            <div><strong>Checkmate Coders</strong><small>CSEUTSAV26 — PSNACET</small></div>
+            <span class="ex-ext">↗</span>
+          </a>
+          <a class="ex-honor-item" href="https://www.linkedin.com/posts/vengatesh-perumal-s-ba8027330_achievement-logicbuilding-coding-activity-7491113128189960192-INzU" target="_blank" rel="noopener">
+            <span class="ex-rank rank-silver">2nd Place</span>
+            <div><strong>Logic Building</strong><small>SYNTAX 2K26 — NSCET, Theni</small></div>
+            <span class="ex-ext">↗</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 06: CERTIFICATES -->
+      <section class="ex-content" data-panel="5">
+        <h2 class="ex-title">Certificates</h2>
+        <p class="ex-subtitle">Verified Technical Credentials</p>
+        <div class="ex-rule"></div>
+
+        <div class="ex-ledger">
+          <article class="ex-ledger-item">
+            <div class="ex-ledger-top">
+              <span class="ex-era">NPTEL · 2026</span>
+              <strong class="ex-metric">Verified</strong>
+            </div>
+            <h3>DBMS — NPTEL</h3>
+            <p>Database Management Systems · Online Certification</p>
+          </article>
+
+          <article class="ex-ledger-item">
+            <div class="ex-ledger-top">
+              <span class="ex-era">MongoDB University · 2026</span>
+              <strong class="ex-metric">Verified</strong>
+            </div>
+            <h3>Intro to MongoDB</h3>
+            <p>Introduction to MongoDB · Online Certification</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 07: ACHIEVEMENTS -->
+      <section class="ex-content" data-panel="6">
+        <h2 class="ex-title">Achievements</h2>
+        <p class="ex-subtitle">Competitive Programming &amp; Hackathon Standing</p>
+        <div class="ex-rule"></div>
+
+        <div class="ex-stats-grid">
+          <div class="ex-stat">
+            <span class="ex-stat-val">100+</span>
+            <span class="ex-stat-lbl">LeetCode Problems Solved</span>
+          </div>
+          <div class="ex-stat">
+            <span class="ex-stat-val">250+</span>
+            <span class="ex-stat-lbl">CodeChef Problems Solved</span>
+          </div>
+          <div class="ex-stat">
+            <span class="ex-stat-val">4</span>
+            <span class="ex-stat-lbl">Hackathons Participated</span>
+          </div>
+          <div class="ex-stat">
+            <span class="ex-stat-val">7</span>
+            <span class="ex-stat-lbl">Coding Competitions Won</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 08: EXPERIENCE -->
+      <section class="ex-content" data-panel="7">
+        <h2 class="ex-title">Experience</h2>
+        <p class="ex-subtitle">Engineering Practice, Hackathons &amp; Symposiums</p>
+        <div class="ex-rule"></div>
+
+        <div class="ex-ledger">
+          <article class="ex-ledger-item">
+            <div class="ex-ledger-top">
+              <span class="ex-era">2025 – 2026</span>
+              <strong class="ex-metric">Full-Stack &amp; ML</strong>
+            </div>
+            <h3>Applied Systems &amp; Web Development</h3>
+            <p>Built production-style systems including a Java/MySQL/ML Smart Hospital Queue Management platform with role-based dashboards and a MERN Smart Campus application.</p>
+          </article>
+
+          <article class="ex-ledger-item">
+            <div class="ex-ledger-top">
+              <span class="ex-era">2024 – Present</span>
+              <strong class="ex-metric">7 Wins · 4 Hackathons</strong>
+            </div>
+            <h3>Competitive Coding &amp; Technical Symposiums</h3>
+            <p>Competed across state and inter-collegiate programming events (ARIVOLI, MESCIA, CSEUTSAV, SYNTAX) and solved 350+ algorithmic challenges across CodeChef and LeetCode.</p>
+          </article>
+
+          <article class="ex-ledger-item">
+            <div class="ex-ledger-top">
+              <span class="ex-era">Ongoing</span>
+              <strong class="ex-metric">B.E. CSE</strong>
+            </div>
+            <h3>Core CS &amp; AI Exploration</h3>
+            <p>Strengthening Data Structures &amp; Algorithms, Object-Oriented Programming, DBMS, and Operating Systems while exploring applied AI workflows.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 09: CONTACT -->
+      <section class="ex-content" data-panel="8">
+        <h2 class="ex-title">Contact</h2>
+        <p class="ex-subtitle">Private Correspondence &amp; Opportunities</p>
+        <div class="ex-rule"></div>
+
+        <p class="ex-lead">
+          Open to internships, full-time software engineering roles, and collaborative builds. I usually reply within a day.
+        </p>
+
+        <div class="ex-contact-links">
+          <a href="mailto:vengateshperumal522007@gmail.com"><span>✉</span> vengateshperumal522007@gmail.com</a>
+          <a href="tel:7395919142"><span>☎</span> +91 7395919142</a>
+          <a href="https://github.com/vengatesh45-max" target="_blank" rel="noopener"><span>⌘</span> github.com/vengatesh45-max</a>
+          <a href="https://www.linkedin.com/in/vengatesh-perumal-s-ba8027330?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener"><span>in</span> LinkedIn Profile</a>
+          <a href="https://leetcode.com/u/vengateshperumal/" target="_blank" rel="noopener"><span>&lt;/&gt;</span> leetcode.com/u/vengateshperumal</a>
+        </div>
+
+        <form class="ex-form" id="contact-form" onsubmit="submitContactForm(event)">
+          <input type="text" name="name" placeholder="Your Name" required />
+          <input type="email" name="email" placeholder="Your Email" required />
+          <textarea name="message" placeholder="Your Message" rows="3" required></textarea>
+          <button type="submit" id="contact-btn" class="btn-museum-gold">Send Message →</button>
+        </form>
+        <script>
+          function submitContactForm(e) {
+            e.preventDefault();
+            const form = e.target;
+            const btn = document.getElementById('contact-btn');
+
+            const data = {
+              name: form.name.value,
+              email: form.email.value,
+              message: form.message.value,
+              _subject: "New Message from 3D Museum Portfolio!"
+            };
+
+            btn.innerText = "Sending...";
+            btn.style.opacity = "0.7";
+            btn.disabled = true;
+
+            fetch("https://formsubmit.co/ajax/vengateshperumal522007@gmail.com", {
+              method: "POST",
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+              },
+              body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(() => {
+              btn.innerText = "Sent Successfully ✓";
+              btn.style.opacity = "1";
+              form.reset();
+              setTimeout(() => {
+                btn.innerText = "Send Message →";
+                btn.disabled = false;
+              }, 4000);
+            })
+            .catch(() => {
+              btn.innerText = "Error. Try Again.";
+              btn.style.opacity = "1";
+              btn.disabled = false;
+              setTimeout(() => {
+                btn.innerText = "Send Message →";
+              }, 3000);
+            });
+          }
+        </script>
+      </section>
+
+    </div>
+
+    <div class="exhibition-footer">
+      <button type="button" id="ex-prev-work" class="ex-nav-btn">← Previous Work</button>
+      <button type="button" id="ex-next-work" class="ex-nav-btn">Next Work →</button>
+    </div>
+  </aside>
 
   <script type="module" src="script.js"></script>
 </body>
