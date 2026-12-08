@@ -67,6 +67,8 @@
       </button>
 
       <div class="hud-top-actions">
+        <button type="button" id="ambiance-toggle" class="hud-pill-btn" aria-label="Toggle museum lighting">☀ Luminous</button>
+        <button type="button" id="tour-toggle" class="hud-pill-btn" aria-label="Toggle guided tour">▶ Tour</button>
         <a href="resume.pdf" download="Vengatesh_Perumal_Resume.pdf" target="_blank" class="hud-cv-btn" onclick="forceDownloadResume(event)">↓ Resume</a>
         <button type="button" id="menu-toggle" class="hud-index-btn" aria-label="Toggle gallery directory" aria-expanded="false">
           <span>Collection</span>
@@ -101,11 +103,13 @@
     <!-- Bottom Corridor Guide & Progress -->
     <footer class="hud-bottom" id="hud-bottom">
       <div class="hud-controls-hint" id="controls-hint">
-        <span>Scroll / Drag to Walk</span>
+        <span>Scroll / Swipe ↑↓ to Walk</span>
         <span class="hint-sep">·</span>
-        <span>↑ ↓ W S Keys</span>
+        <span>Drag 360° to Look Around</span>
         <span class="hint-sep">·</span>
-        <span>Click Any Painting to Inspect</span>
+        <button type="button" id="compass-reset" class="compass-reset-btn" title="Re-center gaze forward">
+          <span id="compass-angle">360° · 0°</span> ↺
+        </button>
       </div>
       <div class="corridor-track-wrap">
         <button type="button" id="step-back" class="corridor-step" aria-label="Walk backward">←</button>

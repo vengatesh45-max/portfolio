@@ -166,7 +166,7 @@ html, body {
 
 .cinematic-vignette {
   position: fixed; inset: 0; z-index: 2; pointer-events: none;
-  background: radial-gradient(circle at 50% 50%, transparent 56%, rgba(0, 0, 0, 0.62) 100%);
+  background: radial-gradient(circle at 50% 50%, transparent 64%, rgba(0, 0, 0, 0.34) 100%);
 }
 
 /* ═══ MINIMAL MUSEUM HUD ═══ */
@@ -202,7 +202,30 @@ html, body {
 .hud-brand-text strong { font-family: var(--font-serif); font-size: 16px; font-weight: 500; letter-spacing: 0.4px; }
 .hud-brand-text small { font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); }
 
-.hud-top-actions { display: flex; align-items: center; gap: 10px; }
+.hud-top-actions { display: flex; align-items: center; gap: 8px; }
+.hud-pill-btn {
+  padding: 9px 13px;
+  background: rgba(12, 11, 10, 0.72); backdrop-filter: blur(12px);
+  border: 1px solid var(--hairline);
+  color: var(--bone); cursor: pointer;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+  white-space: nowrap;
+  transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+}
+.hud-pill-btn:hover { border-color: var(--gold); color: var(--gold-bright); }
+.hud-pill-btn.active {
+  background: var(--gold); border-color: var(--gold); color: #080807; font-weight: 600;
+}
+.compass-reset-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px;
+  background: rgba(12, 11, 10, 0.72);
+  border: 1px solid var(--hairline-gold);
+  color: var(--gold-bright); cursor: pointer;
+  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 1.4px; text-transform: uppercase;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+.compass-reset-btn:hover { background: var(--gold); color: #080807; }
 .hud-cv-btn {
   padding: 9px 15px;
   background: rgba(12, 11, 10, 0.72); backdrop-filter: blur(12px);
@@ -489,11 +512,13 @@ html, body {
 
 /* ═══ RESPONSIVE MOBILE ═══ */
 @media (max-width: 900px) {
-  .hud-top { padding: 14px 16px; }
+  .hud-top { padding: 14px 14px; }
   .hud-brand-text small, .hud-cv-btn { display: none; }
   .hud-brand-text strong { font-size: 14px; }
+  .hud-pill-btn, .hud-index-btn { padding: 8px 10px; font-size: 9.5px; letter-spacing: 1px; }
   .gallery-directory { top: 62px; right: 14px; width: min(290px, calc(100vw - 28px)); }
   .hover-plaque { display: none !important; }
+  .hud-controls-hint { font-size: 8.5px; letter-spacing: 1.2px; gap: 6px; }
 
   .facade { width: min(330px, 90vw); height: 340px; }
   .door { width: 102px; height: 205px; }
@@ -510,4 +535,9 @@ html, body {
   .exhibition-body { padding: 20px 18px 24px; }
   .ex-title { font-size: 30px; }
   .hud-bottom { bottom: 14px; }
+}
+
+@media (max-width: 540px) {
+  .hud-brand { padding: 5px; }
+  .hud-brand-text { display: none; }
 }

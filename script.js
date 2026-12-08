@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════
    VENGATESH PERUMAL — 3D LUXURY DIGITAL ART MUSEUM
-   Real-time Three.js Architecture, Marble Reflections & Camera
+   360° Free-Look • Luminous Gallery Lighting • Guided Tour
    ═══════════════════════════════════════════════════════ */
 
 import * as THREE from 'three';
@@ -15,14 +15,14 @@ import profileUrl from './profile.jpg';
 
   // ─── MUSEUM ARTWORK DEFINITIONS (9 TOPICS) ───
   const ARTWORKS = [
-    { id: 0, num: '01', title: 'About Me',     side: 'left',  x: -5.42, y: 2.25, z: -2.0,  bay: 'Left · Bay I' },
-    { id: 1, num: '02', title: 'Education',    side: 'right', x:  5.42, y: 2.25, z: -6.2,  bay: 'Right · Bay I' },
-    { id: 2, num: '03', title: 'Skills',       side: 'left',  x: -5.42, y: 2.25, z: -15.5, bay: 'Left · Bay II' },
-    { id: 3, num: '04', title: 'Projects',     side: 'right', x:  5.42, y: 2.25, z: -19.8, bay: 'Right · Bay II' },
-    { id: 4, num: '05', title: 'Awards',       side: 'left',  x: -5.42, y: 2.25, z: -29.5, bay: 'Left · Bay III' },
-    { id: 5, num: '06', title: 'Certificates', side: 'right', x:  5.42, y: 2.25, z: -33.8, bay: 'Right · Bay III' },
-    { id: 6, num: '07', title: 'Achievements', side: 'left',  x: -5.42, y: 2.25, z: -43.5, bay: 'Left · Bay IV' },
-    { id: 7, num: '08', title: 'Experience',   side: 'right', x:  5.42, y: 2.25, z: -47.8, bay: 'Right · Bay IV' },
+    { id: 0, num: '01', title: 'About Me',     side: 'left',  x: -5.42, y: 2.25, z: -2.0,   bay: 'Left · Bay I' },
+    { id: 1, num: '02', title: 'Education',    side: 'right', x:  5.42, y: 2.25, z: -6.2,   bay: 'Right · Bay I' },
+    { id: 2, num: '03', title: 'Skills',       side: 'left',  x: -5.42, y: 2.25, z: -15.5,  bay: 'Left · Bay II' },
+    { id: 3, num: '04', title: 'Projects',     side: 'right', x:  5.42, y: 2.25, z: -19.8,  bay: 'Right · Bay II' },
+    { id: 4, num: '05', title: 'Awards',       side: 'left',  x: -5.42, y: 2.25, z: -29.5,  bay: 'Left · Bay III' },
+    { id: 5, num: '06', title: 'Certificates', side: 'right', x:  5.42, y: 2.25, z: -33.8,  bay: 'Right · Bay III' },
+    { id: 6, num: '07', title: 'Achievements', side: 'left',  x: -5.42, y: 2.25, z: -43.5,  bay: 'Left · Bay IV' },
+    { id: 7, num: '08', title: 'Experience',   side: 'right', x:  5.42, y: 2.25, z: -47.8,  bay: 'Right · Bay IV' },
     { id: 8, num: '09', title: 'Contact',      side: 'end',   x:  0.0,  y: 2.35, z: -61.75, bay: 'Sanctum · End' },
   ];
 
@@ -39,12 +39,16 @@ import profileUrl from './profile.jpg';
   const hud              = document.getElementById('museum-hud');
   const hudBottom        = document.getElementById('hud-bottom');
   const hudHome          = document.getElementById('hud-home');
+  const ambianceBtn      = document.getElementById('ambiance-toggle');
+  const tourBtn          = document.getElementById('tour-toggle');
   const menuToggle       = document.getElementById('menu-toggle');
   const directory        = document.getElementById('gallery-directory');
   const corridorTrack    = document.getElementById('corridor-track');
   const corridorFill     = document.getElementById('corridor-fill');
   const stepBackBtn      = document.getElementById('step-back');
   const stepForwardBtn   = document.getElementById('step-forward');
+  const compassResetBtn  = document.getElementById('compass-reset');
+  const compassAngleEl   = document.getElementById('compass-angle');
   const hoverPlaque      = document.getElementById('hover-plaque');
   const hoverPlaqueNum   = document.getElementById('hover-plaque-num');
   const hoverPlaqueTitle = document.getElementById('hover-plaque-title');
@@ -61,24 +65,37 @@ import profileUrl from './profile.jpg';
   // ─── STATE ───
   let hasEntered = false;
   let mode = 'corridor'; // 'corridor' | 'approaching' | 'inspecting' | 'returning'
+  let isLuminous = true; // Bright gallery lighting by default
+  let tourActive = false;
+
   let targetZ = Z_START;
   let currentZ = Z_START;
   let savedCorridorZ = Z_START;
+
+  // 360° Camera Yaw & Pitch
+  let targetYaw = 0;
+  let currentYaw = 0;
+  let targetPitch = 0.02;
+  let currentPitch = 0.02;
+
   let activeArtworkIndex = -1;
   let hoveredIndex = -1;
-  let mouseNX = 0;
-  let mouseNY = 0;
   let pointerScreenX = 0;
   let pointerScreenY = 0;
+  const pointerNDC = new THREE.Vector2();
   const keysPressed = new Set();
 
   // Camera smooth state
   const camPos = new THREE.Vector3(0, 1.78, Z_START);
-  const camLookAt = new THREE.Vector3(0, 1.78, Z_START - 12);
   const desiredCamPos = new THREE.Vector3(0, 1.78, Z_START);
-  const desiredLookAt = new THREE.Vector3(0, 1.78, Z_START - 12);
-  const tempLookMat = new THREE.Matrix4();
-  const targetQuat = new THREE.Quaternion();
+  const camEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+
+  function shortestAngleDelta(from, to) {
+    let diff = (to - from) % (Math.PI * 2);
+    if (diff > Math.PI) diff -= Math.PI * 2;
+    if (diff < -Math.PI) diff += Math.PI * 2;
+    return diff;
+  }
 
   // ─── THREE.JS RENDERER & SCENE ───
   const renderer = new THREE.WebGLRenderer({
@@ -89,45 +106,48 @@ import profileUrl from './profile.jpg';
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.38;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x060605);
-  scene.fog = new THREE.FogExp2(0x090807, 0.0175);
+  scene.background = new THREE.Color(0x161412);
+  scene.fog = new THREE.FogExp2(0x161412, 0.0105);
 
-  const getFov = () => (isMobile() ? 64 : 52);
-  const camera = new THREE.PerspectiveCamera(getFov(), window.innerWidth / window.innerHeight, 0.1, 120);
+  const getFov = () => (isMobile() ? 68 : 54);
+  const camera = new THREE.PerspectiveCamera(getFov(), window.innerWidth / window.innerHeight, 0.1, 130);
   camera.position.copy(camPos);
-  camera.lookAt(camLookAt);
 
-  // ─── BASE LIGHTING ───
-  const hemiLight = new THREE.HemisphereLight(0x524536, 0x0d0b0a, 0.85);
+  // ─── ILLUMINATION SYSTEM (LUMINOUS DEFAULT + EVENING GALA) ───
+  const hemiLight = new THREE.HemisphereLight(0xfff1d6, 0x3a3228, 1.65);
   scene.add(hemiLight);
 
-  const entranceFill = new THREE.PointLight(0xffdfb0, 14.0, 26, 1.5);
-  entranceFill.position.set(0, 5.2, 5.2);
+  const ambientLight = new THREE.AmbientLight(0xffe8c8, 0.55);
+  scene.add(ambientLight);
+
+  const entranceFill = new THREE.PointLight(0xffe8c4, 24.0, 28, 1.35);
+  entranceFill.position.set(0, 5.4, 5.2);
   scene.add(entranceFill);
 
-  // ─── PROCEDURAL MUSEUM TEXTURES ───
+  const bayLights = [];
+  const skylightMats = [];
+
+  // ─── PROCEDURAL ARCHITECTURAL TEXTURES ───
   function createStoneTexture() {
     const c = document.createElement('canvas');
     c.width = 512; c.height = 512;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#1e1c1a';
+    ctx.fillStyle = '#312e29';
     ctx.fillRect(0, 0, 512, 512);
 
-    // Organic stone grain
     for (let i = 0; i < 6500; i++) {
       const x = Math.random() * 512;
       const y = Math.random() * 512;
-      const v = 22 + Math.floor(Math.random() * 20);
-      ctx.fillStyle = `rgba(${v}, ${v - 1}, ${v - 3}, 0.25)`;
+      const v = 38 + Math.floor(Math.random() * 24);
+      ctx.fillStyle = `rgba(${v + 2}, ${v}, ${v - 4}, 0.25)`;
       ctx.fillRect(x, y, 2, 2);
     }
 
-    // Architectural block joints
-    ctx.strokeStyle = 'rgba(8, 8, 7, 0.72)';
+    ctx.strokeStyle = 'rgba(18, 16, 14, 0.65)';
     ctx.lineWidth = 2;
     for (let y = 0; y <= 512; y += 128) {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke();
@@ -146,16 +166,24 @@ import profileUrl from './profile.jpg';
     const c = document.createElement('canvas');
     c.width = 512; c.height = 512;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#171513';
+    ctx.fillStyle = '#292622';
     ctx.fillRect(0, 0, 512, 512);
 
     for (let i = 0; i < 6000; i++) {
       const x = Math.random() * 512;
       const y = Math.random() * 512;
-      const v = 18 + Math.floor(Math.random() * 18);
-      ctx.fillStyle = `rgba(${v}, ${v - 1}, ${v - 2}, 0.28)`;
+      const v = 30 + Math.floor(Math.random() * 22);
+      ctx.fillStyle = `rgba(${v + 2}, ${v}, ${v - 3}, 0.28)`;
       ctx.fillRect(x, y, 2, 2);
     }
+
+    // Subtle vertical architectural panel seams
+    ctx.strokeStyle = 'rgba(15, 14, 12, 0.45)';
+    ctx.lineWidth = 2;
+    for (let x = 0; x <= 512; x += 256) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke();
+    }
+
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(8, 2);
@@ -167,18 +195,17 @@ import profileUrl from './profile.jpg';
     const c = document.createElement('canvas');
     c.width = 1024; c.height = 1024;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#070706';
+    ctx.fillStyle = '#0c0b0a';
     ctx.fillRect(0, 0, 1024, 1024);
 
-    // Calcite ivory & warm gold veins
-    for (let v = 0; v < 26; v++) {
+    for (let v = 0; v < 30; v++) {
       ctx.beginPath();
       let x = Math.random() * 1024;
       let y = Math.random() * 1024;
       ctx.moveTo(x, y);
-      const isGold = v % 3 === 0;
-      ctx.strokeStyle = isGold ? 'rgba(201, 163, 91, 0.22)' : 'rgba(185, 178, 166, 0.14)';
-      ctx.lineWidth = Math.random() * 2.2 + 0.6;
+      const isGold = v % 2 === 0;
+      ctx.strokeStyle = isGold ? 'rgba(218, 180, 105, 0.28)' : 'rgba(210, 202, 190, 0.18)';
+      ctx.lineWidth = Math.random() * 2.4 + 0.6;
       for (let s = 0; s < 5; s++) {
         const cx = x + (Math.random() - 0.5) * 240;
         const cy = y + (Math.random() - 0.5) * 240;
@@ -189,8 +216,7 @@ import profileUrl from './profile.jpg';
       ctx.stroke();
     }
 
-    // Subtle dark marble tile grid
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.78)';
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.72)';
     ctx.lineWidth = 3;
     for (let i = 0; i <= 1024; i += 256) {
       ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 1024); ctx.stroke();
@@ -209,13 +235,12 @@ import profileUrl from './profile.jpg';
     c.width = 128; c.height = 256;
     const ctx = c.getContext('2d');
     const grad = ctx.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0.0, 'rgba(255, 224, 162, 0.45)');
-    grad.addColorStop(0.45, 'rgba(225, 182, 105, 0.14)');
-    grad.addColorStop(1.0, 'rgba(200, 155, 80, 0.0)');
+    grad.addColorStop(0.0, 'rgba(255, 232, 178, 0.5)');
+    grad.addColorStop(0.5, 'rgba(232, 192, 118, 0.16)');
+    grad.addColorStop(1.0, 'rgba(205, 162, 88, 0.0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 128, 256);
-    const tex = new THREE.CanvasTexture(c);
-    return tex;
+    return new THREE.CanvasTexture(c);
   }
 
   function createDustSprite() {
@@ -223,9 +248,9 @@ import profileUrl from './profile.jpg';
     c.width = 32; c.height = 32;
     const ctx = c.getContext('2d');
     const g = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
-    g.addColorStop(0, 'rgba(255, 232, 178, 1)');
-    g.addColorStop(0.4, 'rgba(235, 195, 118, 0.4)');
-    g.addColorStop(1, 'rgba(235, 195, 118, 0)');
+    g.addColorStop(0, 'rgba(255, 238, 192, 1)');
+    g.addColorStop(0.4, 'rgba(238, 200, 128, 0.45)');
+    g.addColorStop(1, 'rgba(238, 200, 128, 0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 32, 32);
     return new THREE.CanvasTexture(c);
@@ -235,28 +260,46 @@ import profileUrl from './profile.jpg';
     const c = document.createElement('canvas');
     c.width = 512; c.height = 128;
     const ctx = c.getContext('2d');
-
-    ctx.fillStyle = '#181410';
+    ctx.fillStyle = '#1e1913';
     ctx.fillRect(0, 0, 512, 128);
-    ctx.strokeStyle = '#c9a35b';
+    ctx.strokeStyle = '#d4ae64';
     ctx.lineWidth = 4;
     ctx.strokeRect(8, 8, 496, 112);
-
-    ctx.fillStyle = '#c9a35b';
+    ctx.fillStyle = '#d4ae64';
     ctx.font = '600 22px "Space Grotesk", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(`NO. ${num}`, 256, 46);
-
-    ctx.fillStyle = '#f2ece1';
+    ctx.fillStyle = '#f5efe6';
     ctx.font = '600 36px "Cinzel", serif';
     ctx.fillText(title.toUpperCase(), 256, 94);
-
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
   }
 
-  // Bespoke Chiaroscuro Oil Painting Generator for each of the 9 works
+  function createEntranceSealTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#201c17';
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.strokeStyle = '#cfa44e';
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(256, 256, 200, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(256, 256, 176, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#e7c888';
+    ctx.font = '700 116px "Cinzel", serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('VP', 256, 232);
+    ctx.fillStyle = '#f2ece1';
+    ctx.font = '500 24px "Space Grotesk", sans-serif';
+    ctx.fillText('PRIVATE GALLERY', 256, 332);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
   function createPaintingTexture(artIndex, portraitImg) {
     const c = document.createElement('canvas');
     c.width = artIndex === 8 ? 900 : 720;
@@ -265,18 +308,17 @@ import profileUrl from './profile.jpg';
     const W = c.width;
     const H = c.height;
 
-    // Warm dark canvas ground
     const bg = ctx.createRadialGradient(W * 0.5, H * 0.42, 30, W * 0.5, H * 0.5, W * 0.78);
     const palettes = [
-      ['#3b2a19', '#120e0b'], // 01 About Me
-      ['#3e2c1a', '#100d0a'], // 02 Education
-      ['#2f271d', '#0f0e0c'], // 03 Skills
-      ['#342a1c', '#0d0d0d'], // 04 Projects
-      ['#453017', '#120d09'], // 05 Awards
-      ['#3a2b1c', '#100d0a'], // 06 Certificates
-      ['#382917', '#0e0c0a'], // 07 Achievements
-      ['#342618', '#0d0b09'], // 08 Experience
-      ['#4a351b', '#0d0b09'], // 09 Contact (Sanctum)
+      ['#523b23', '#1a140e'],
+      ['#563e24', '#18130e'],
+      ['#463826', '#161410'],
+      ['#4a3b26', '#141312'],
+      ['#5e4220', '#1a130c'],
+      ['#503b25', '#17130e'],
+      ['#503a20', '#16130e'],
+      ['#4a3622', '#15120e'],
+      ['#684b24', '#18130e'],
     ];
     const [mid, edge] = palettes[artIndex] || palettes[0];
     bg.addColorStop(0, mid);
@@ -286,107 +328,96 @@ import profileUrl from './profile.jpg';
 
     ctx.save();
     if (artIndex === 0 && portraitImg && portraitImg.complete && portraitImg.naturalWidth > 0) {
-      // Portrait oil-painting chiaroscuro composite
       const aspect = portraitImg.naturalWidth / portraitImg.naturalHeight;
       let dw = W * 0.86;
       let dh = dw / aspect;
       if (dh < H * 0.86) { dh = H * 0.86; dw = dh * aspect; }
-      ctx.globalAlpha = 0.88;
+      ctx.globalAlpha = 0.94;
       ctx.drawImage(portraitImg, (W - dw) / 2, (H - dh) * 0.32, dw, dh);
       ctx.globalAlpha = 1;
-      const vig = ctx.createRadialGradient(W / 2, H * 0.44, W * 0.16, W / 2, H * 0.5, W * 0.65);
-      vig.addColorStop(0, 'rgba(218, 165, 82, 0.08)');
-      vig.addColorStop(0.65, 'rgba(20, 14, 10, 0.55)');
-      vig.addColorStop(1, 'rgba(10, 8, 6, 0.96)');
+      const vig = ctx.createRadialGradient(W / 2, H * 0.44, W * 0.2, W / 2, H * 0.5, W * 0.68);
+      vig.addColorStop(0, 'rgba(235, 190, 108, 0.08)');
+      vig.addColorStop(0.68, 'rgba(26, 18, 12, 0.45)');
+      vig.addColorStop(1, 'rgba(12, 10, 8, 0.92)');
       ctx.fillStyle = vig;
       ctx.fillRect(0, 0, W, H);
     } else if (artIndex === 1) {
-      // Education: Classical illuminated rotunda arch & columns
-      ctx.strokeStyle = 'rgba(230, 190, 120, 0.55)';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(242, 206, 138, 0.72)';
+      ctx.lineWidth = 3.5;
       ctx.beginPath(); ctx.arc(W / 2, H * 0.42, 180, Math.PI, 0); ctx.stroke();
       for (let i = -3; i <= 3; i++) {
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(215, 174, 102, 0.25)' : 'rgba(215, 174, 102, 0.12)';
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(230, 188, 114, 0.36)' : 'rgba(230, 188, 114, 0.18)';
         ctx.fillRect(W / 2 + i * 58 - 10, H * 0.42, 20, 290);
       }
-      ctx.fillStyle = 'rgba(245, 214, 148, 0.35)';
+      ctx.fillStyle = 'rgba(255, 224, 158, 0.45)';
       ctx.beginPath(); ctx.arc(W / 2, H * 0.34, 48, 0, Math.PI * 2); ctx.fill();
     } else if (artIndex === 2) {
-      // Skills: Vitruvian geometric polyhedron & compass circles
-      ctx.strokeStyle = 'rgba(229, 193, 122, 0.52)';
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = 'rgba(240, 204, 132, 0.68)';
+      ctx.lineWidth = 3;
       [120, 195, 240].forEach(r => { ctx.beginPath(); ctx.arc(W / 2, H / 2, r, 0, Math.PI * 2); ctx.stroke(); });
       ctx.strokeRect(W / 2 - 170, H / 2 - 170, 340, 340);
       ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(Math.PI / 4);
       ctx.strokeRect(-140, -140, 280, 280);
       ctx.restore();
     } else if (artIndex === 3) {
-      // Projects: Architectural skyline & illuminated bridge reflection
       for (let i = 0; i < 9; i++) {
         const bx = 90 + i * 62;
         const bh = 140 + ((i * 73) % 240);
-        ctx.fillStyle = `rgba(218, 178, 106, ${0.14 + (i % 3) * 0.08})`;
+        ctx.fillStyle = `rgba(232, 192, 120, ${0.2 + (i % 3) * 0.1})`;
         ctx.fillRect(bx, H * 0.62 - bh, 44, bh);
       }
-      ctx.strokeStyle = 'rgba(244, 212, 145, 0.6)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(250, 220, 156, 0.72)';
+      ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.moveTo(60, H * 0.62); ctx.lineTo(W - 60, H * 0.62); ctx.stroke();
     } else if (artIndex === 4) {
-      // Awards: Golden laurel wreath & triumphal chalice silhouette
-      ctx.strokeStyle = 'rgba(235, 198, 118, 0.65)';
+      ctx.strokeStyle = 'rgba(246, 210, 132, 0.78)';
       ctx.lineWidth = 4;
       ctx.beginPath(); ctx.arc(W / 2, H * 0.45, 175, 0.35 * Math.PI, 0.65 * Math.PI, true); ctx.stroke();
-      ctx.fillStyle = 'rgba(232, 190, 108, 0.42)';
+      ctx.fillStyle = 'rgba(244, 202, 118, 0.56)';
       ctx.beginPath();
       ctx.moveTo(W / 2 - 80, H * 0.34); ctx.lineTo(W / 2 + 80, H * 0.34);
       ctx.lineTo(W / 2 + 26, H * 0.54); ctx.lineTo(W / 2 - 26, H * 0.54); ctx.closePath(); ctx.fill();
       ctx.fillRect(W / 2 - 12, H * 0.54, 24, 110);
       ctx.fillRect(W / 2 - 64, H * 0.66, 128, 18);
     } else if (artIndex === 5) {
-      // Certificates: Parchment scroll & wax seal emblem
-      ctx.fillStyle = 'rgba(235, 220, 192, 0.16)';
+      ctx.fillStyle = 'rgba(242, 228, 200, 0.24)';
       ctx.fillRect(W * 0.22, H * 0.22, W * 0.56, H * 0.56);
-      ctx.strokeStyle = 'rgba(220, 182, 112, 0.5)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(232, 194, 122, 0.65)';
+      ctx.lineWidth = 2.5;
       ctx.strokeRect(W * 0.25, H * 0.25, W * 0.5, H * 0.5);
-      ctx.fillStyle = 'rgba(182, 74, 58, 0.72)';
+      ctx.fillStyle = 'rgba(196, 82, 64, 0.82)';
       ctx.beginPath(); ctx.arc(W * 0.5, H * 0.63, 38, 0, Math.PI * 2); ctx.fill();
     } else if (artIndex === 6) {
-      // Achievements: Ascending chiaroscuro monolith steps
       for (let i = 0; i < 4; i++) {
         const mw = 68;
         const mh = 130 + i * 85;
-        ctx.fillStyle = `rgba(226, 184, 108, ${0.18 + i * 0.08})`;
+        ctx.fillStyle = `rgba(238, 196, 120, ${0.26 + i * 0.1})`;
         ctx.fillRect(150 + i * 115, H * 0.74 - mh, mw, mh);
       }
     } else if (artIndex === 7) {
-      // Experience: Interlocking watchmaker horology gears
       [[W * 0.42, H * 0.44, 125], [W * 0.62, H * 0.58, 86]].forEach(([gx, gy, gr]) => {
-        ctx.strokeStyle = 'rgba(229, 192, 118, 0.55)';
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(240, 204, 130, 0.68)';
+        ctx.lineWidth = 3.5;
         ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.stroke();
         ctx.beginPath(); ctx.arc(gx, gy, gr * 0.6, 0, Math.PI * 2); ctx.stroke();
       });
     } else {
-      // 09 Contact (Sanctum vanishing point): Luminous figure / golden portal light
-      const glow = ctx.createRadialGradient(W / 2, H * 0.42, 18, W / 2, H * 0.45, 250);
-      glow.addColorStop(0, 'rgba(255, 232, 178, 0.85)');
-      glow.addColorStop(0.45, 'rgba(212, 166, 86, 0.34)');
-      glow.addColorStop(1, 'rgba(20, 14, 10, 0)');
+      const glow = ctx.createRadialGradient(W / 2, H * 0.42, 18, W / 2, H * 0.45, 270);
+      glow.addColorStop(0, 'rgba(255, 238, 188, 0.94)');
+      glow.addColorStop(0.45, 'rgba(226, 182, 102, 0.44)');
+      glow.addColorStop(1, 'rgba(24, 18, 12, 0)');
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = 'rgba(244, 214, 146, 0.6)';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(250, 222, 158, 0.72)';
+      ctx.lineWidth = 3.5;
       ctx.beginPath(); ctx.arc(W / 2, H * 0.48, 120, Math.PI, 0); ctx.lineTo(W / 2 + 120, H * 0.8);
       ctx.moveTo(W / 2 - 120, H * 0.48); ctx.lineTo(W / 2 - 120, H * 0.8); ctx.stroke();
     }
 
-    // Fine canvas linen weave overlay
     ctx.fillStyle = 'rgba(255, 240, 210, 0.025)';
     for (let y = 0; y < H; y += 6) ctx.fillRect(0, y, W, 1);
 
-    // Inner artwork frame title subtly integrated at bottom edge
-    ctx.fillStyle = 'rgba(242, 236, 225, 0.7)';
+    ctx.fillStyle = 'rgba(245, 239, 228, 0.82)';
     ctx.font = '500 22px "Cinzel", serif';
     ctx.textAlign = 'center';
     ctx.fillText(ARTWORKS[artIndex].title.toUpperCase(), W / 2, H - 36);
@@ -404,37 +435,19 @@ import profileUrl from './profile.jpg';
   const marbleOverlayTex = createMarbleOverlayTexture();
   const lightBeamTex = createLightBeamTexture();
 
-  const wallMat = new THREE.MeshStandardMaterial({
-    map: sideWallTex,
-    roughness: 0.88,
-    metalness: 0.08,
-  });
+  const wallMat = new THREE.MeshStandardMaterial({ map: sideWallTex, roughness: 0.78, metalness: 0.08 });
+  const archWallMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.74, metalness: 0.1 });
+  const archWoodMat = new THREE.MeshStandardMaterial({ color: 0x4b321e, roughness: 0.42, metalness: 0.24 });
+  const ceilingMat = new THREE.MeshStandardMaterial({ color: 0x1c1916, roughness: 0.86 });
 
-  const archWallMat = new THREE.MeshStandardMaterial({
-    map: stoneTex,
-    roughness: 0.82,
-    metalness: 0.1,
-  });
-
-  const archWoodMat = new THREE.MeshStandardMaterial({
-    color: 0x3b2616,
-    roughness: 0.48,
-    metalness: 0.22,
-  });
-
-  const ceilingMat = new THREE.MeshStandardMaterial({
-    color: 0x0e0d0c,
-    roughness: 0.92,
-  });
-
-  // Floor: Real-time Reflector + Glossy Veined Black Marble Overlay
+  // Reflective Black Marble Floor
   const floorGeo = new THREE.PlaneGeometry(12, 76);
   const reflectorRes = isMobile() ? 512 : 1024;
   const floorReflector = new Reflector(floorGeo, {
     clipBias: 0.003,
     textureWidth: reflectorRes,
     textureHeight: reflectorRes,
-    color: 0x524c44,
+    color: 0x7a7266,
   });
   floorReflector.rotation.x = -Math.PI / 2;
   floorReflector.position.set(0, 0, -28);
@@ -444,17 +457,16 @@ import profileUrl from './profile.jpg';
     floorGeo,
     new THREE.MeshStandardMaterial({
       map: marbleOverlayTex,
-      roughness: 0.14,
+      roughness: 0.12,
       metalness: 0.18,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.58,
     })
   );
   marbleOverlay.rotation.x = -Math.PI / 2;
   marbleOverlay.position.set(0, 0.005, -28);
   scene.add(marbleOverlay);
 
-  // Corridor Length Geometry (z = +10 to -62.5)
   const corridorLen = 73;
   const corridorCenterZ = -26.5;
 
@@ -477,29 +489,80 @@ import profileUrl from './profile.jpg';
   endWall.position.set(0, 3.8, -62.2);
   scene.add(endWall);
 
-  // Back wall behind entrance so reflections don't clip into void
+  // Finished Grand Entrance Wall behind camera (for 360° look behind!)
   const backWall = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 7.6), archWallMat);
   backWall.rotation.y = Math.PI;
   backWall.position.set(0, 3.8, 10.0);
   scene.add(backWall);
 
-  // Baseboards along left and right walls
-  const baseboardMat = new THREE.MeshStandardMaterial({ color: 0x161412, roughness: 0.4, metalness: 0.3 });
+  const entranceCrest = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.6, 2.6),
+    new THREE.MeshStandardMaterial({ map: createEntranceSealTexture(), roughness: 0.4, metalness: 0.35 })
+  );
+  entranceCrest.rotation.y = Math.PI;
+  entranceCrest.position.set(0, 3.0, 9.94);
+  scene.add(entranceCrest);
+
+  // Baseboards
+  const baseboardMat = new THREE.MeshStandardMaterial({ color: 0x221d18, roughness: 0.35, metalness: 0.35 });
   [-5.52, 5.52].forEach(bx => {
     const base = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, corridorLen), baseboardMat);
     base.position.set(bx, 0.12, corridorCenterZ);
     scene.add(base);
   });
 
+  // Recessed Warm Ceiling Skylights & Bay Illumination
+  function createSkylightCoffer(zPos) {
+    const frame = new THREE.Mesh(
+      new THREE.BoxGeometry(4.2, 0.18, 4.2),
+      archWoodMat
+    );
+    frame.position.set(0, 7.42, zPos);
+    scene.add(frame);
+
+    const glowMat = new THREE.MeshBasicMaterial({ color: 0xfbe5be });
+    skylightMats.push(glowMat);
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 3.8), glowMat);
+    panel.rotation.x = Math.PI / 2;
+    panel.position.set(0, 7.32, zPos);
+    scene.add(panel);
+
+    const bayLight = new THREE.PointLight(0xffe6bd, 26.0, 24, 1.35);
+    bayLight.position.set(0, 6.4, zPos);
+    scene.add(bayLight);
+    bayLights.push(bayLight);
+  }
+  [-3.5, -17.0, -31.0, -45.0, -57.0].forEach(createSkylightCoffer);
+
+  // Luxury Gallery Viewing Benches (Reflects crisply on marble floor & completes 360° room)
+  function createGalleryBench(zPos) {
+    const benchGroup = new THREE.Group();
+    benchGroup.position.set(0, 0, zPos);
+
+    const seat = new THREE.Mesh(
+      new THREE.BoxGeometry(2.6, 0.12, 0.85),
+      new THREE.MeshStandardMaterial({ color: 0x221912, roughness: 0.35, metalness: 0.2 })
+    );
+    seat.position.y = 0.48;
+    benchGroup.add(seat);
+
+    const brassLegMat = new THREE.MeshStandardMaterial({ color: 0xc9a35b, roughness: 0.28, metalness: 0.85 });
+    [-1.05, 1.05].forEach(lx => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.44, 0.72), brassLegMat);
+      leg.position.set(lx, 0.22, 0);
+      benchGroup.add(leg);
+    });
+    scene.add(benchGroup);
+  }
+  createGalleryBench(-17.5);
+  createGalleryBench(-45.5);
+
   // ─── 4 GRAND ARCHITECTURAL ARCHES ───
   function createArchway(zPos) {
     const group = new THREE.Group();
     group.position.set(0, 0, zPos);
 
-    const W = 11.2;
-    const H = 7.5;
-    const R = 3.7;
-    const springY = 2.45;
+    const W = 11.2, H = 7.5, R = 3.75, springY = 2.45;
 
     const wallShape = new THREE.Shape();
     wallShape.moveTo(-W / 2, 0);
@@ -518,10 +581,8 @@ import profileUrl from './profile.jpg';
 
     const wallGeo = new THREE.ExtrudeGeometry(wallShape, { depth: 0.55, bevelEnabled: false });
     wallGeo.translate(0, 0, -0.275);
-    const pierMesh = new THREE.Mesh(wallGeo, archWallMat);
-    group.add(pierMesh);
+    group.add(new THREE.Mesh(wallGeo, archWallMat));
 
-    // Sculpted dark walnut/bronze inner arch molding
     const trimShape = new THREE.Shape();
     const ROuter = R + 0.34;
     trimShape.moveTo(-ROuter, 0);
@@ -536,30 +597,20 @@ import profileUrl from './profile.jpg';
 
     const trimGeo = new THREE.ExtrudeGeometry(trimShape, { depth: 0.72, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2 });
     trimGeo.translate(0, 0, -0.36);
-    const trimMesh = new THREE.Mesh(trimGeo, archWoodMat);
-    group.add(trimMesh);
+    group.add(new THREE.Mesh(trimGeo, archWoodMat));
 
-    // Soft warm downlight under each arch
-    const archLight = new THREE.PointLight(0xffdca3, 12.0, 18, 1.5);
+    const archLight = new THREE.PointLight(0xffe1ae, 16.0, 18, 1.4);
     archLight.position.set(0, 6.1, 0);
     group.add(archLight);
+    bayLights.push(archLight);
 
     scene.add(group);
   }
-
   [-10, -24, -38, -52].forEach(createArchway);
 
   // ─── 9 FRAMED PAINTINGS + SPOTLIGHTS + VOLUMETRIC CONES ───
-  const goldFrameMat = new THREE.MeshStandardMaterial({
-    color: 0xcfa44e,
-    roughness: 0.28,
-    metalness: 0.86,
-  });
-  const innerBezelMat = new THREE.MeshStandardMaterial({
-    color: 0x16120e,
-    roughness: 0.65,
-    metalness: 0.2,
-  });
+  const goldFrameMat = new THREE.MeshStandardMaterial({ color: 0xd6aa52, roughness: 0.25, metalness: 0.88 });
+  const innerBezelMat = new THREE.MeshStandardMaterial({ color: 0x1a1510, roughness: 0.58, metalness: 0.2 });
   const coneMatBase = new THREE.MeshBasicMaterial({
     map: lightBeamTex,
     transparent: true,
@@ -586,27 +637,21 @@ import profileUrl from './profile.jpg';
     const canvasH = isEnd ? 2.4 : 2.85;
     const frameThick = 0.22;
 
-    // Ornate multi-tier gold frame
-    const outerFrame = new THREE.Mesh(
+    group.add(new THREE.Mesh(
       new THREE.BoxGeometry(canvasW + frameThick * 2, canvasH + frameThick * 2, 0.16),
       goldFrameMat
-    );
-    group.add(outerFrame);
-
-    const innerMat = new THREE.Mesh(
+    ));
+    group.add(new THREE.Mesh(
       new THREE.BoxGeometry(canvasW + 0.14, canvasH + 0.14, 0.19),
       innerBezelMat
-    );
-    group.add(innerMat);
+    ));
 
-    // Artwork canvas
-    const artTex = createPaintingTexture(idx, portraitImg);
     const artMat = new THREE.MeshStandardMaterial({
-      map: artTex,
-      roughness: 0.45,
+      map: createPaintingTexture(idx, portraitImg),
+      roughness: 0.42,
       metalness: 0.05,
-      emissive: new THREE.Color(0x22170a),
-      emissiveIntensity: 0.16,
+      emissive: new THREE.Color(0x3a2812),
+      emissiveIntensity: 0.28,
     });
     const artMesh = new THREE.Mesh(new THREE.PlaneGeometry(canvasW, canvasH), artMat);
     artMesh.position.z = 0.105;
@@ -614,7 +659,6 @@ import profileUrl from './profile.jpg';
     group.add(artMesh);
     interactiveMeshes.push(artMesh);
 
-    // Museum brass title plaque mounted below frame
     const plaqueMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(1.15, 0.28),
       new THREE.MeshBasicMaterial({ map: createPlaqueTexture(art.num, art.title) })
@@ -624,37 +668,34 @@ import profileUrl from './profile.jpg';
     group.add(plaqueMesh);
     interactiveMeshes.push(plaqueMesh);
 
-    // Dedicated warm gallery spotlight aimed at painting
     const spotTarget = new THREE.Object3D();
     spotTarget.position.set(0, 0, 0.1);
     group.add(spotTarget);
 
-    const spot = new THREE.SpotLight(0xffe1a6, isEnd ? 26 : 19, 15, Math.PI / 5.4, 0.75, 1.35);
+    const baseSpot = isEnd ? 44 : 34;
+    const spot = new THREE.SpotLight(0xffe6b6, baseSpot, 16, Math.PI / 5.2, 0.78, 1.25);
     spot.position.set(0, 3.3, 2.35);
     spot.target = spotTarget;
     group.add(spot);
 
-    // Ceiling fixture housing + soft volumetric dust light cone
     const fixture = new THREE.Mesh(
       new THREE.CylinderGeometry(0.08, 0.1, 0.24, 12),
-      new THREE.MeshStandardMaterial({ color: 0x1a1815, metalness: 0.6, roughness: 0.4 })
+      new THREE.MeshStandardMaterial({ color: 0x201d19, metalness: 0.6, roughness: 0.4 })
     );
     fixture.position.set(0, 3.35, 2.35);
     fixture.rotation.x = Math.PI / 5;
     group.add(fixture);
 
-    const coneGeo = new THREE.ConeGeometry(1.45, 4.4, 24, 1, true);
     const coneMat = coneMatBase.clone();
-    const cone = new THREE.Mesh(coneGeo, coneMat);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(1.45, 4.4, 24, 1, true), coneMat);
     cone.position.set(0, 1.4, 1.2);
     cone.rotation.x = -0.58;
     group.add(cone);
 
     scene.add(group);
-    paintingObjects.push({ art, group, artMesh, artMat, spot, coneMat, baseSpot: isEnd ? 26 : 19 });
+    paintingObjects.push({ art, group, artMesh, artMat, spot, coneMat, baseSpot });
   });
 
-  // Refresh About Me portrait once profile.jpg finishes decoding
   portraitImg.onload = () => {
     if (paintingObjects[0]) {
       const updated = createPaintingTexture(0, portraitImg);
@@ -664,8 +705,8 @@ import profileUrl from './profile.jpg';
     }
   };
 
-  // ─── ATMOSPHERIC FLOATING DUST MOTES ───
-  const dustCount = isMobile() ? 120 : 240;
+  // ─── FLOATING ATMOSPHERIC DUST MOTES ───
+  const dustCount = isMobile() ? 120 : 220;
   const dustPos = new Float32Array(dustCount * 3);
   for (let i = 0; i < dustCount; i++) {
     dustPos[i * 3]     = (Math.random() - 0.5) * 9.5;
@@ -674,20 +715,65 @@ import profileUrl from './profile.jpg';
   }
   const dustGeo = new THREE.BufferGeometry();
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-  const dustMat = new THREE.PointsMaterial({
+  const dustPoints = new THREE.Points(dustGeo, new THREE.PointsMaterial({
     size: 0.085,
     map: createDustSprite(),
     transparent: true,
-    opacity: 0.45,
+    opacity: 0.46,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
-  });
-  const dustPoints = new THREE.Points(dustGeo, dustMat);
+  }));
   scene.add(dustPoints);
+
+  // ─── AMBIANCE TOGGLE (LUMINOUS <-> EVENING) ───
+  function applyAmbiance(luminous) {
+    isLuminous = luminous;
+    if (luminous) {
+      scene.background.setHex(0x161412);
+      scene.fog.color.setHex(0x161412);
+      scene.fog.density = 0.0105;
+      renderer.toneMappingExposure = 1.38;
+      hemiLight.intensity = 1.65;
+      ambientLight.intensity = 0.55;
+      entranceFill.intensity = 24.0;
+      bayLights.forEach(l => { l.intensity = l.position.y > 6.2 ? 26.0 : 16.0; });
+      skylightMats.forEach(m => { m.color.setHex(0xfbe5be); });
+      paintingObjects.forEach(p => { p.artMat.emissiveIntensity = 0.28; });
+      ambianceBtn.textContent = '☀ Luminous';
+    } else {
+      scene.background.setHex(0x070706);
+      scene.fog.color.setHex(0x070706);
+      scene.fog.density = 0.018;
+      renderer.toneMappingExposure = 1.05;
+      hemiLight.intensity = 0.6;
+      ambientLight.intensity = 0.18;
+      entranceFill.intensity = 8.0;
+      bayLights.forEach(l => { l.intensity = l.position.y > 6.2 ? 8.0 : 6.0; });
+      skylightMats.forEach(m => { m.color.setHex(0x52412c); });
+      paintingObjects.forEach(p => { p.artMat.emissiveIntensity = 0.14; });
+      ambianceBtn.textContent = '☾ Evening';
+    }
+  }
+  ambianceBtn.addEventListener('click', () => applyAmbiance(!isLuminous));
+
+  // ─── GUIDED CURATOR TOUR ───
+  function stopTour() {
+    if (!tourActive) return;
+    tourActive = false;
+    tourBtn.classList.remove('active');
+    tourBtn.textContent = '▶ Tour';
+  }
+  tourBtn.addEventListener('click', () => {
+    if (mode !== 'corridor') returnToGallery();
+    tourActive = !tourActive;
+    tourBtn.classList.toggle('active', tourActive);
+    tourBtn.textContent = tourActive ? '❚❚ Tour' : '▶ Tour';
+    if (tourActive && targetZ <= Z_END + 1) targetZ = Z_START;
+  });
 
   // ─── LANDING ENTRANCE LOGIC ───
   window.addEventListener('load', () => {
-    setTimeout(() => loader.classList.add('done'), 600);
+    setTimeout(() => loader.classList.add('done'), 550);
   });
 
   if (facade && landing && !isMobile()) {
@@ -709,15 +795,14 @@ import profileUrl from './profile.jpg';
     setTimeout(() => {
       landing.classList.add('entered');
       hud.classList.remove('hidden');
-    }, 950);
+    }, 900);
   }
-
   doors.addEventListener('click', enterMuseum);
   doors.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enterMuseum(); }
   });
 
-  // ─── CAMERA TARGET & EXHIBITION INTERACTION ───
+  // ─── NAVIGATION & EXHIBITION LOGIC ───
   function clampZ(z) {
     return Math.max(Z_END, Math.min(Z_START, z));
   }
@@ -726,7 +811,6 @@ import profileUrl from './profile.jpg';
     const pct = ((Z_START - targetZ) / (Z_START - Z_END)) * 100;
     if (corridorFill) corridorFill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
 
-    // Highlight nearest pip
     let closest = 0;
     let bestDist = Infinity;
     ARTWORKS.forEach((a, i) => {
@@ -740,8 +824,6 @@ import profileUrl from './profile.jpg';
     const art = ARTWORKS[index];
     exPlateNum.textContent = `WORK NO. ${art.num}`;
     exWallTag.textContent = art.bay.toUpperCase();
-
-    // Position panel opposite the inspected wall so the 3D painting stays visible
     exPanel.classList.toggle('side-left', art.side === 'right');
 
     document.querySelectorAll('.ex-content').forEach((sec, i) => {
@@ -755,6 +837,7 @@ import profileUrl from './profile.jpg';
 
   function approachPainting(index) {
     if (index < 0 || index >= ARTWORKS.length) return;
+    stopTour();
     if (mode === 'corridor') savedCorridorZ = targetZ;
 
     activeArtworkIndex = index;
@@ -763,16 +846,18 @@ import profileUrl from './profile.jpg';
 
     if (art.side === 'left') {
       desiredCamPos.set(-1.55, 2.15, art.z);
-      desiredLookAt.set(art.x, 2.2, art.z);
+      targetYaw = currentYaw + shortestAngleDelta(currentYaw, Math.PI / 2);
+      targetPitch = 0.02;
     } else if (art.side === 'right') {
       desiredCamPos.set(1.55, 2.15, art.z);
-      desiredLookAt.set(art.x, 2.2, art.z);
+      targetYaw = currentYaw + shortestAngleDelta(currentYaw, -Math.PI / 2);
+      targetPitch = 0.02;
     } else {
-      desiredCamPos.set(1.1, 2.2, -56.0);
-      desiredLookAt.set(0.75, 2.3, art.z);
+      desiredCamPos.set(1.05, 2.2, -56.0);
+      targetYaw = currentYaw + shortestAngleDelta(currentYaw, 0.18);
+      targetPitch = 0.02;
     }
 
-    // Close directory drawer if open
     if (directory.classList.contains('open')) {
       directory.classList.remove('open');
       menuToggle.classList.remove('active');
@@ -780,7 +865,6 @@ import profileUrl from './profile.jpg';
     }
     hoverPlaque.classList.remove('visible');
 
-    // Sync corridor progress to this painting
     targetZ = clampZ(art.z + (art.side === 'end' ? 5.5 : 4.2));
     updateCorridorProgress();
   }
@@ -792,6 +876,8 @@ import profileUrl from './profile.jpg';
     hudBottom.classList.remove('suppressed');
     mode = 'returning';
     targetZ = clampZ(savedCorridorZ);
+    targetYaw = currentYaw + shortestAngleDelta(currentYaw, 0);
+    targetPitch = 0.02;
     activeArtworkIndex = -1;
   }
 
@@ -807,11 +893,74 @@ import profileUrl from './profile.jpg';
     approachPainting(next);
   });
 
-  // ─── CORRIDOR NAVIGATION CONTROLS ───
-  window.addEventListener('wheel', (e) => {
+  // ─── 360° POINTER DRAG + WALK + RAYCAST CLICK ───
+  const raycaster = new THREE.Raycaster();
+  let isDragging = false;
+  let dragPrevX = 0;
+  let dragPrevY = 0;
+  let totalDragDist = 0;
+
+  window.addEventListener('pointermove', (e) => {
+    pointerScreenX = e.clientX;
+    pointerScreenY = e.clientY;
+    pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+    pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+    if (isDragging && hasEntered && mode === 'corridor') {
+      const dx = e.clientX - dragPrevX;
+      const dy = e.clientY - dragPrevY;
+      totalDragDist += Math.hypot(dx, dy);
+      dragPrevX = e.clientX;
+      dragPrevY = e.clientY;
+
+      if (e.pointerType === 'touch') {
+        // Mobile 2-axis: horizontal = 360° look, vertical swipe up = walk forward
+        if (Math.abs(dx) >= Math.abs(dy)) {
+          targetYaw += dx * 0.0055;
+        } else {
+          targetZ = clampZ(targetZ + dy * 0.055);
+          updateCorridorProgress();
+        }
+      } else {
+        // Desktop click-drag = silky 360° panoramic look
+        targetYaw += dx * 0.0042;
+        targetPitch = Math.max(-0.72, Math.min(0.82, targetPitch + dy * 0.0032));
+      }
+      if (totalDragDist > 6) stopTour();
+    }
+  }, { passive: true });
+
+  canvas.addEventListener('pointerdown', (e) => {
     if (!hasEntered) return;
-    if (mode === 'inspecting' || mode === 'approaching') return; // let exhibition drawer scroll naturally
-    targetZ = clampZ(targetZ - e.deltaY * 0.014);
+    isDragging = true;
+    dragPrevX = e.clientX;
+    dragPrevY = e.clientY;
+    totalDragDist = 0;
+  });
+
+  window.addEventListener('pointerup', (e) => {
+    if (!isDragging) return;
+    isDragging = false;
+
+    if (!hasEntered || totalDragDist > 10) return;
+    // Check if pointerup happened on the canvas itself
+    if (e.target !== canvas) return;
+
+    pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+    pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(pointerNDC, camera);
+    const hits = raycaster.intersectObjects(interactiveMeshes, false);
+
+    if (hits.length > 0) {
+      const idx = hits[0].object.userData.artworkIndex;
+      if (typeof idx === 'number') approachPainting(idx);
+    }
+  });
+
+  window.addEventListener('wheel', (e) => {
+    if (!hasEntered || mode === 'inspecting' || mode === 'approaching') return;
+    stopTour();
+    targetZ = clampZ(targetZ - e.deltaY * 0.015);
     updateCorridorProgress();
   }, { passive: true });
 
@@ -835,43 +984,34 @@ import profileUrl from './profile.jpg';
     }
     keysPressed.add(e.key.toLowerCase());
   });
-
   document.addEventListener('keyup', (e) => keysPressed.delete(e.key.toLowerCase()));
 
-  // Touch drag to walk on mobile
-  let touchStartY = null;
-  let touchMoved = false;
-  canvas.addEventListener('touchstart', (e) => {
-    if (!hasEntered || mode !== 'corridor') return;
-    touchStartY = e.touches[0].clientY;
-    touchMoved = false;
-  }, { passive: true });
+  // HUD Controls
+  compassResetBtn.addEventListener('click', () => {
+    stopTour();
+    if (mode !== 'corridor') returnToGallery();
+    targetYaw = currentYaw + shortestAngleDelta(currentYaw, 0);
+    targetPitch = 0.02;
+  });
 
-  canvas.addEventListener('touchmove', (e) => {
-    if (!hasEntered || mode !== 'corridor' || touchStartY === null) return;
-    const dy = touchStartY - e.touches[0].clientY;
-    if (Math.abs(dy) > 4) touchMoved = true;
-    touchStartY = e.touches[0].clientY;
-    targetZ = clampZ(targetZ - dy * 0.055);
-    updateCorridorProgress();
-  }, { passive: true });
-
-  canvas.addEventListener('touchend', () => { touchStartY = null; });
-
-  // HUD Navigation Buttons
   hudHome.addEventListener('click', () => {
+    stopTour();
     if (mode !== 'corridor') returnToGallery();
     targetZ = Z_START;
+    targetYaw = currentYaw + shortestAngleDelta(currentYaw, 0);
+    targetPitch = 0.02;
     updateCorridorProgress();
   });
 
   stepBackBtn.addEventListener('click', () => {
+    stopTour();
     if (mode !== 'corridor') returnToGallery();
     targetZ = clampZ(targetZ + 7);
     updateCorridorProgress();
   });
 
   stepForwardBtn.addEventListener('click', () => {
+    stopTour();
     if (mode !== 'corridor') returnToGallery();
     targetZ = clampZ(targetZ - 7);
     updateCorridorProgress();
@@ -879,6 +1019,7 @@ import profileUrl from './profile.jpg';
 
   corridorTrack.addEventListener('click', (e) => {
     if (e.target.classList.contains('track-pip')) return;
+    stopTour();
     if (mode !== 'corridor') returnToGallery();
     const rect = corridorTrack.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
@@ -908,44 +1049,6 @@ import profileUrl from './profile.jpg';
     }
   });
 
-  // ─── RAYCASTING FOR PAINTING HOVER & CLICK ───
-  const raycaster = new THREE.Raycaster();
-  const pointerNDC = new THREE.Vector2();
-  let pointerDownX = 0;
-  let pointerDownY = 0;
-
-  window.addEventListener('pointermove', (e) => {
-    pointerScreenX = e.clientX;
-    pointerScreenY = e.clientY;
-    mouseNX = (e.clientX / window.innerWidth - 0.5) * 2;
-    mouseNY = (e.clientY / window.innerHeight - 0.5) * 2;
-    pointerNDC.x = mouseNX;
-    pointerNDC.y = -mouseNY;
-  }, { passive: true });
-
-  canvas.addEventListener('pointerdown', (e) => {
-    pointerDownX = e.clientX;
-    pointerDownY = e.clientY;
-  });
-
-  canvas.addEventListener('pointerup', (e) => {
-    if (!hasEntered || touchMoved) return;
-    const dist = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
-    if (dist > 10) return;
-
-    pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
-    pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
-    raycaster.setFromCamera(pointerNDC, camera);
-    const hits = raycaster.intersectObjects(interactiveMeshes, false);
-
-    if (hits.length > 0) {
-      const idx = hits[0].object.userData.artworkIndex;
-      if (typeof idx === 'number') {
-        approachPainting(idx);
-      }
-    }
-  });
-
   // ─── RESIZE HANDLER ───
   window.addEventListener('resize', () => {
     camera.fov = getFov();
@@ -963,59 +1066,77 @@ import profileUrl from './profile.jpg';
     const dt = Math.min(clock.getDelta(), 0.05);
     const elapsed = clock.elapsedTime;
 
-    // Keyboard corridor walking
     if (hasEntered && mode === 'corridor') {
-      const walkSpeed = 12 * dt;
+      // Guided Curator Tour auto-walk & panoramic sweep
+      if (tourActive) {
+        targetZ = clampZ(targetZ - 2.6 * dt);
+        targetYaw = Math.sin(elapsed * 0.45) * 0.48;
+        updateCorridorProgress();
+        if (targetZ <= Z_END + 0.2) stopTour();
+      }
+
+      // Keyboard walking & 360° turning
+      const walkSpeed = 11.5 * dt;
+      const turnSpeed = 1.65 * dt;
       if (keysPressed.has('w') || keysPressed.has('arrowup')) {
+        stopTour();
         targetZ = clampZ(targetZ - walkSpeed);
         updateCorridorProgress();
       }
       if (keysPressed.has('s') || keysPressed.has('arrowdown')) {
+        stopTour();
         targetZ = clampZ(targetZ + walkSpeed);
         updateCorridorProgress();
       }
+      if (keysPressed.has('a') || keysPressed.has('arrowleft')) {
+        stopTour();
+        targetYaw += turnSpeed;
+      }
+      if (keysPressed.has('d') || keysPressed.has('arrowright')) {
+        stopTour();
+        targetYaw -= turnSpeed;
+      }
     }
 
-    // Update camera depending on mode
-    const lerpRate = prefersReducedMotion ? 1 : 1 - Math.exp(-5.2 * dt);
+    const lerpRate = prefersReducedMotion ? 1 : 1 - Math.exp(-6.0 * dt);
 
     if (mode === 'corridor') {
-      currentZ += (targetZ - currentZ) * (prefersReducedMotion ? 1 : 1 - Math.exp(-7 * dt));
-      const swayY = prefersReducedMotion ? 0 : Math.sin(currentZ * 0.65) * 0.022;
-      const swayX = prefersReducedMotion ? 0 : Math.cos(currentZ * 0.32) * 0.02;
-      const lookParallaxX = (!isMobile() && hasEntered && !prefersReducedMotion) ? mouseNX * 0.55 : 0;
-      const lookParallaxY = (!isMobile() && hasEntered && !prefersReducedMotion) ? -mouseNY * 0.25 : 0;
-
-      desiredCamPos.set(swayX, 1.78 + swayY, currentZ);
-      desiredLookAt.set(lookParallaxX, 1.85 + lookParallaxY, currentZ - 14);
+      currentZ += (targetZ - currentZ) * lerpRate;
+      const swayY = prefersReducedMotion ? 0 : Math.sin(currentZ * 0.65) * 0.02;
+      desiredCamPos.set(0, 1.78 + swayY, currentZ);
       camPos.lerp(desiredCamPos, lerpRate);
-      camLookAt.lerp(desiredLookAt, lerpRate);
     } else if (mode === 'approaching' || mode === 'inspecting') {
       camPos.lerp(desiredCamPos, lerpRate);
-      camLookAt.lerp(desiredLookAt, lerpRate);
-      if (mode === 'approaching' && camPos.distanceTo(desiredCamPos) < 0.38) {
+      if (mode === 'approaching' && camPos.distanceTo(desiredCamPos) < 0.36) {
         mode = 'inspecting';
         showExhibitionContent(activeArtworkIndex);
       }
     } else if (mode === 'returning') {
       desiredCamPos.set(0, 1.78, targetZ);
-      desiredLookAt.set(0, 1.85, targetZ - 14);
       camPos.lerp(desiredCamPos, lerpRate);
-      camLookAt.lerp(desiredLookAt, lerpRate);
       currentZ = camPos.z;
-      if (camPos.distanceTo(desiredCamPos) < 0.28) {
+      if (camPos.distanceTo(desiredCamPos) < 0.28 && Math.abs(shortestAngleDelta(currentYaw, targetYaw)) < 0.08) {
         mode = 'corridor';
       }
     }
 
-    // Smooth quaternion camera orientation
-    camera.position.copy(camPos);
-    tempLookMat.lookAt(camera.position, camLookAt, camera.up);
-    targetQuat.setFromRotationMatrix(tempLookMat);
-    camera.quaternion.slerp(targetQuat, prefersReducedMotion ? 1 : 1 - Math.exp(-7 * dt));
+    // Smooth 360° rotation via Yaw + Pitch Euler (YXZ)
+    currentYaw += (targetYaw - currentYaw) * lerpRate;
+    currentPitch += (targetPitch - currentPitch) * lerpRate;
 
-    // Raycast hover highlights when in corridor
-    if (hasEntered && !isMobile() && mode === 'corridor' && !directory.classList.contains('open')) {
+    camera.position.copy(camPos);
+    camEuler.set(currentPitch, currentYaw, 0, 'YXZ');
+    camera.quaternion.setFromEuler(camEuler);
+
+    // Update live 360° compass readout
+    if (compassAngleEl) {
+      let deg = Math.round((((-currentYaw * 180) / Math.PI) % 360 + 360) % 360);
+      if (deg === 360) deg = 0;
+      compassAngleEl.textContent = `360° · ${deg}°`;
+    }
+
+    // Hover raycast
+    if (hasEntered && !isMobile() && mode === 'corridor' && !isDragging && !directory.classList.contains('open')) {
       raycaster.setFromCamera(pointerNDC, camera);
       const hits = raycaster.intersectObjects(interactiveMeshes, false);
       if (hits.length > 0 && hits[0].distance < 26) {
@@ -1037,19 +1158,19 @@ import profileUrl from './profile.jpg';
     } else {
       hoveredIndex = -1;
       hoverPlaque.classList.remove('visible');
-      canvas.style.cursor = 'default';
+      canvas.style.cursor = isDragging ? 'grabbing' : 'default';
     }
 
-    // Dynamic spotlight hover & inspection emphasis
+    // Dynamic spotlight hover emphasis
     paintingObjects.forEach((obj, idx) => {
       const isHighlighted = idx === hoveredIndex || idx === activeArtworkIndex;
       const targetIntensity = isHighlighted ? obj.baseSpot * 1.45 : obj.baseSpot;
-      const targetCone = isHighlighted ? 0.24 : 0.14;
+      const targetCone = isHighlighted ? 0.25 : 0.14;
       obj.spot.intensity += (targetIntensity - obj.spot.intensity) * 0.1;
       obj.coneMat.opacity += (targetCone - obj.coneMat.opacity) * 0.1;
     });
 
-    // Drift subtle atmospheric dust motes
+    // Drift subtle dust motes
     if (!prefersReducedMotion) {
       const posAttr = dustGeo.getAttribute('position');
       for (let i = 0; i < dustCount; i++) {
