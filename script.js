@@ -1,93 +1,104 @@
 /* ═══════════════════════════════════════════════════════
-   VENGATESH PERUMAL — CINEMATIC WALL PORTFOLIO
-   script.js — Particles, Door, Cinematic Wall Rotation
+   VENGATESH PERUMAL — HAUTE LUXURY PORTFOLIO ATELIER
+   script.js — Smooth Interactions, Choreography & Metrics
    ═══════════════════════════════════════════════════════ */
 
 (function () {
   'use strict';
 
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
   // ─── STATE ───
   let currentWall = 0;
   const totalWalls = 9;
   let hasEntered = false;
-  let isTransitioning = false;
 
-  // Prevent scrolling before entry
+  // Prevent scrolling before door entry
   document.documentElement.style.overflow = 'hidden';
 
   // ─── ELEMENTS ───
-  const loader     = document.getElementById('loader');
-  const landing    = document.getElementById('landing');
-  const doors      = document.getElementById('doors');
-  const tapText    = document.getElementById('tap-text');
-  const room       = document.getElementById('room');
-  const arrowLeft  = document.getElementById('arrow-left');
-  const arrowRight = document.getElementById('arrow-right');
-  const wallNav    = document.getElementById('wall-nav');
-  const wnBtns     = document.querySelectorAll('.wn-btn');
-  const railDots   = document.querySelectorAll('.rail-dot');
-  const walls      = document.querySelectorAll('.wall');
+  const loader   = document.getElementById('loader');
+  const landing  = document.getElementById('landing');
+  const doors    = document.getElementById('doors');
+  const tapText  = document.getElementById('tap-text');
+  const room     = document.getElementById('room');
+  const wnBtns   = document.querySelectorAll('.wn-btn');
+  const railDots = document.querySelectorAll('.rail-dot');
+  const walls    = document.querySelectorAll('.wall');
 
   // ─── LOADER ───
   window.addEventListener('load', () => {
-    setTimeout(() => loader.classList.add('done'), 900);
+    setTimeout(() => loader.classList.add('done'), 750);
   });
 
-  // ─── PARTICLES (24K gold dust) ───
+  // ─── SUBTLE AMBIENT GOLD MOTES (PERFORMANCE OPTIMIZED) ───
   (function initParticles() {
     const canvas = document.getElementById('particles');
+    if (!canvas || prefersReducedMotion) return;
     const ctx = canvas.getContext('2d');
-    let w, h;
+    let w, h, rafId;
     const particles = [];
-    const COUNT = 70;
+    const COUNT = window.innerWidth < 900 ? 24 : 44;
 
     function resize() {
       w = canvas.width = window.innerWidth;
       h = canvas.height = window.innerHeight;
     }
     resize();
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', resize, { passive: true });
 
     for (let i = 0; i < COUNT; i++) {
       particles.push({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: Math.random() * 1.5 + 0.35,
-        dx: (Math.random() - 0.5) * 0.16,
-        dy: (Math.random() - 0.5) * 0.16 - 0.08,
-        baseAlpha: Math.random() * 0.28 + 0.08,
+        r: Math.random() * 1.4 + 0.35,
+        dx: (Math.random() - 0.5) * 0.14,
+        dy: (Math.random() - 0.5) * 0.14 - 0.06,
+        baseAlpha: Math.random() * 0.24 + 0.06,
         phase: Math.random() * Math.PI * 2,
       });
     }
 
     function draw(time) {
-      ctx.clearRect(0, 0, w, h);
-      const t = (time || 0) * 0.0018;
-      for (const p of particles) {
-        p.x += p.dx;
-        p.y += p.dy;
-        if (p.x < 0) p.x = w;
-        if (p.x > w) p.x = 0;
-        if (p.y < 0) p.y = h;
-        if (p.y > h) p.y = 0;
-        const twinkle = p.baseAlpha * (0.6 + 0.4 * Math.sin(t + p.phase));
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(246, 223, 150, ${twinkle.toFixed(3)})`;
-        ctx.fill();
+      if (!document.hidden) {
+        ctx.clearRect(0, 0, w, h);
+        const t = (time || 0) * 0.0016;
+        for (const p of particles) {
+          p.x += p.dx;
+          p.y += p.dy;
+          if (p.x < 0) p.x = w;
+          if (p.x > w) p.x = 0;
+          if (p.y < 0) p.y = h;
+          if (p.y > h) p.y = 0;
+          const twinkle = p.baseAlpha * (0.6 + 0.4 * Math.sin(t + p.phase));
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(246, 223, 150, ${twinkle.toFixed(3)})`;
+          ctx.fill();
+        }
       }
-      requestAnimationFrame(draw);
+      rafId = requestAnimationFrame(draw);
     }
-    requestAnimationFrame(draw);
+    rafId = requestAnimationFrame(draw);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      } else if (!document.hidden && !rafId) {
+        rafId = requestAnimationFrame(draw);
+      }
+    });
   })();
 
   // ─── FACADE 3D PARALLAX BEFORE ENTRY (DESKTOP) ───
   const facade = document.getElementById('facade');
-  if (facade && landing && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  if (facade && landing && isFinePointer && !prefersReducedMotion) {
     landing.addEventListener('mousemove', (e) => {
       if (hasEntered) return;
-      const x = (e.clientX / window.innerWidth - 0.5) * 10;
-      const y = (e.clientY / window.innerHeight - 0.5) * -10;
+      const x = (e.clientX / window.innerWidth - 0.5) * 8;
+      const y = (e.clientY / window.innerHeight - 0.5) * -8;
       facade.style.transform = `rotateX(${y}deg) rotateY(${x}deg)`;
     });
     landing.addEventListener('mouseleave', () => {
@@ -96,7 +107,7 @@
   }
 
   // ─── INITIALIZE: Only wall-0 is active ───
-  walls[0].classList.add('active');
+  if (walls.length) walls[0].classList.add('active', 'in-view');
 
   // ─── DOOR CLICK → ENTER ───
   doors.addEventListener('click', enterPortfolio);
@@ -105,7 +116,6 @@
     if (hasEntered) return;
     hasEntered = true;
 
-    // Door click ripple effect
     if (e && e.clientX) {
       const ripple = document.createElement('div');
       ripple.className = 'door-ripple';
@@ -118,19 +128,18 @@
     doors.classList.add('open');
     tapText.classList.add('hide');
 
-    // Trigger light burst slightly after doors start opening
     setTimeout(() => {
       const burst = document.getElementById('light-burst');
       if (burst) burst.classList.add('active');
-    }, 400);
+    }, 380);
 
-    // After doors open, fade landing and reveal the room
     setTimeout(() => {
       landing.classList.add('entered');
       room.classList.remove('hidden');
       room.classList.add('visible');
-      document.documentElement.style.overflowY = 'auto'; // Unlock scrolling
-    }, 1200);
+      document.documentElement.style.overflow = '';
+      document.documentElement.style.overflowY = 'auto';
+    }, 1150);
   }
 
   // ─── SCROLL NAVIGATION ───
@@ -145,33 +154,24 @@
     railDots.forEach((d, i) => d.classList.toggle('active', i === currentWall));
   }
 
-  // Set up Intersection Observer to highlight active nav button & reveal sections reliably
-  const observerOptions = {
-    root: null,
-    rootMargin: '0px',
-    threshold: 0.25
-  };
-
+  // Unified Intersection Observer for section reveals & active nav sync
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.classList.add('in-view');
-
         const index = Array.from(walls).indexOf(entry.target);
-        if (index !== -1) {
-          updateNav(index);
-        }
+        if (index !== -1) updateNav(index);
       }
     });
-  }, observerOptions);
+  }, { root: null, rootMargin: '0px', threshold: 0.22 });
 
   walls.forEach(wall => {
-    const cards = wall.querySelectorAll('.frame-project, .ach-frame, .stat-card, .skill-category');
+    const cards = wall.querySelectorAll('.ach-frame, .stat-card');
     cards.forEach(card => card.classList.add('tilt-card'));
     observer.observe(wall);
   });
 
-  // ─── EVENT LISTENERS ───
+  // ─── MENU & NAV LISTENERS ───
   const menuToggle = document.getElementById('menu-toggle');
   const fullMenu = document.getElementById('full-menu');
 
@@ -180,12 +180,18 @@
       menuToggle.classList.toggle('active');
       fullMenu.classList.toggle('open');
     });
+
+    document.addEventListener('click', (e) => {
+      if (fullMenu.classList.contains('open') && !fullMenu.contains(e.target) && !menuToggle.contains(e.target)) {
+        menuToggle.classList.remove('active');
+        fullMenu.classList.remove('open');
+      }
+    });
   }
 
   wnBtns.forEach(b => {
     b.addEventListener('click', () => {
-      const target = parseInt(b.dataset.wall);
-      scrollToWall(target);
+      scrollToWall(parseInt(b.dataset.wall, 10));
       if (menuToggle) menuToggle.classList.remove('active');
       if (fullMenu) fullMenu.classList.remove('open');
     });
@@ -193,102 +199,64 @@
 
   railDots.forEach(dot => {
     dot.addEventListener('click', () => {
-      const target = parseInt(dot.dataset.wall);
-      scrollToWall(target);
+      scrollToWall(parseInt(dot.dataset.wall, 10));
     });
   });
 
-  const footerBtns = document.querySelectorAll('.wn-btn-footer');
-  footerBtns.forEach(b => {
+  document.querySelectorAll('.wn-btn-footer').forEach(b => {
     b.addEventListener('click', (e) => {
       e.preventDefault();
-      const target = parseInt(b.dataset.wall);
-      scrollToWall(target);
+      scrollToWall(parseInt(b.dataset.wall, 10));
     });
   });
 
-  // Keyboard (Enter to open door)
   document.addEventListener('keydown', (e) => {
-    if (!hasEntered) {
-      if (e.key === 'Enter' || e.key === ' ') enterPortfolio();
-      return;
+    if (!hasEntered && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      enterPortfolio();
     }
-    // Browser default scrolling handles the rest
   });
 
-  // ─── SCROLL PROGRESS BAR ───
+  // ─── SCROLL PROGRESS & BACK TO TOP ───
   const scrollProgress = document.getElementById('scroll-progress');
   const backToTop = document.getElementById('back-to-top');
-
-  window.addEventListener('scroll', () => {
-    const scrollTop = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-
-    if (scrollProgress) {
-      scrollProgress.style.width = scrollPercent + '%';
-    }
-
-    // Show/hide back-to-top button
-    if (backToTop) {
-      if (scrollTop > 500) {
-        backToTop.classList.add('visible');
-      } else {
-        backToTop.classList.remove('visible');
-      }
-    }
-  });
-
-  // ─── BACK TO TOP & BRAND CREST ───
-  if (backToTop) {
-    backToTop.addEventListener('click', () => {
-      scrollToWall(0);
-    });
-  }
   const brandCrest = document.getElementById('brand-crest');
-  if (brandCrest) {
-    brandCrest.addEventListener('click', () => {
-      scrollToWall(0);
+
+  let scrollTicking = false;
+  window.addEventListener('scroll', () => {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    requestAnimationFrame(() => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+
+      if (scrollProgress) scrollProgress.style.width = scrollPercent + '%';
+      if (backToTop) backToTop.classList.toggle('visible', scrollTop > 500);
+      scrollTicking = false;
     });
-  }
+  }, { passive: true });
 
-  // ─── SCROLL REVEAL OBSERVER ───
-  const revealElements = document.querySelectorAll('.frame-border, .ach-frame, .frame-project, .skill-category, .ct-link, .frame-large, .wall-title-frame');
-  
-  const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('reveal-el', 'revealed');
-        revealObserver.unobserve(entry.target); // Only animate once
-      }
-    });
-  }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+  if (backToTop) backToTop.addEventListener('click', () => scrollToWall(0));
+  if (brandCrest) brandCrest.addEventListener('click', () => scrollToWall(0));
 
-  revealElements.forEach(el => {
-    el.classList.add('reveal-el');
-    revealObserver.observe(el);
-  });
-
-  // ─── MOUSE PARALLAX ON HOME WALL ───
+  // ─── MOUSE PARALLAX ON HERO PORTRAIT (DESKTOP) ───
   const homeWall = document.querySelector('.wall-0');
-  if (homeWall) {
+  if (homeWall && isFinePointer && !prefersReducedMotion) {
     homeWall.addEventListener('mousemove', (e) => {
       const rect = homeWall.getBoundingClientRect();
       const x = (e.clientX - rect.left) / rect.width - 0.5;
       const y = (e.clientY - rect.top) / rect.height - 0.5;
       const avatarWrapper = homeWall.querySelector('.avatar-ring-wrapper');
       if (avatarWrapper) {
-        avatarWrapper.style.transform = `translateY(${-8 + y * -15}px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`;
+        avatarWrapper.style.transform = `translateY(${y * -10}px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
       }
     });
     homeWall.addEventListener('mouseleave', () => {
       const avatarWrapper = homeWall.querySelector('.avatar-ring-wrapper');
-      if (avatarWrapper) {
-        avatarWrapper.style.transform = '';
-      }
+      if (avatarWrapper) avatarWrapper.style.transform = '';
     });
   }
-
 })();
 
 // ─── SKILLS INTERACTIVITY ───
@@ -299,12 +267,11 @@ function replayPanelEntrance(el) {
   el.classList.add('luxury-panel-enter');
 }
 
-window.showSkillDetail = function(category) {
+window.showSkillDetail = function (category) {
   const titleFrame = document.querySelector('.wall-3 .wall-title-frame');
   if (titleFrame) titleFrame.style.display = 'none';
   document.getElementById('skills-main-view').style.display = 'none';
-  const views = document.querySelectorAll('.skill-detail-view');
-  views.forEach(v => v.style.display = 'none');
+  document.querySelectorAll('.skill-detail-view').forEach(v => { v.style.display = 'none'; });
   const activeView = document.getElementById('skill-detail-' + category);
   if (activeView) {
     activeView.style.display = 'flex';
@@ -312,21 +279,19 @@ window.showSkillDetail = function(category) {
   }
 };
 
-window.hideSkillDetail = function() {
+window.hideSkillDetail = function () {
   const titleFrame = document.querySelector('.wall-3 .wall-title-frame');
   if (titleFrame) titleFrame.style.display = '';
   const mainView = document.getElementById('skills-main-view');
   mainView.style.display = 'flex';
   replayPanelEntrance(mainView);
-  const views = document.querySelectorAll('.skill-detail-view');
-  views.forEach(v => v.style.display = 'none');
+  document.querySelectorAll('.skill-detail-view').forEach(v => { v.style.display = 'none'; });
 };
 
 // ─── PROJECTS INTERACTIVITY ───
-window.showProjectDetail = function(projectId) {
+window.showProjectDetail = function (projectId) {
   document.getElementById('projects-main-view').style.display = 'none';
-  const views = document.querySelectorAll('.project-detail-view');
-  views.forEach(v => v.style.display = 'none');
+  document.querySelectorAll('.project-detail-view').forEach(v => { v.style.display = 'none'; });
   const activeView = document.getElementById('project-detail-' + projectId);
   if (activeView) {
     activeView.style.display = 'flex';
@@ -334,105 +299,95 @@ window.showProjectDetail = function(projectId) {
   }
 };
 
-window.hideProjectDetail = function() {
+window.hideProjectDetail = function () {
   const mainView = document.getElementById('projects-main-view');
   mainView.style.display = 'flex';
   replayPanelEntrance(mainView);
-  const views = document.querySelectorAll('.project-detail-view');
-  views.forEach(v => v.style.display = 'none');
+  document.querySelectorAll('.project-detail-view').forEach(v => { v.style.display = 'none'; });
 };
 
 // ─── RESUME DOWNLOAD (Force Mobile Download) ───
-window.forceDownloadResume = function(e) {
+window.forceDownloadResume = function (e) {
   e.preventDefault();
   const url = e.currentTarget.href;
   const btn = e.currentTarget;
   const originalText = btn.innerText;
-  btn.innerText = "Downloading...";
-  
+  btn.innerText = 'Downloading...';
+
   fetch(url)
     .then(res => {
-      if (!res.ok) throw new Error("Network response was not ok");
+      if (!res.ok) throw new Error('Network response was not ok');
       return res.blob();
     })
     .then(blob => {
-      // Create a blob with application/octet-stream to force download rather than inline viewing
       const downloadBlob = new Blob([blob], { type: 'application/octet-stream' });
       const blobUrl = window.URL.createObjectURL(downloadBlob);
-      
+
       const a = document.createElement('a');
       a.style.display = 'none';
       a.href = blobUrl;
       a.download = 'Vengatesh_Perumal_Resume.pdf';
       document.body.appendChild(a);
       a.click();
-      
+
       setTimeout(() => {
         document.body.removeChild(a);
         window.URL.revokeObjectURL(blobUrl);
         btn.innerText = originalText;
       }, 500);
     })
-    .catch((err) => {
+    .catch(err => {
       console.error('Download failed:', err);
       btn.innerText = originalText;
       window.open(url, '_blank');
     });
 };
 
-// === TYPEWRITER EFFECT ===
-(function() {
+// ─── TYPEWRITER EFFECT ───
+(function () {
   const roles = ['Software Developer', 'Competitive Programmer', 'AI Enthusiast', 'Web Developer', 'Problem Solver'];
   const el = document.getElementById('typewriter');
   if (!el) return;
   let roleIndex = 0;
   let charIndex = 0;
   let isDeleting = false;
-  
+
   function type() {
     const current = roles[roleIndex];
-    if (isDeleting) {
-      el.textContent = current.substring(0, charIndex--);
-    } else {
-      el.textContent = current.substring(0, charIndex++);
-    }
-    
-    let delay = isDeleting ? 50 : 100;
-    
+    el.textContent = isDeleting ? current.substring(0, charIndex--) : current.substring(0, charIndex++);
+
+    let delay = isDeleting ? 45 : 90;
     if (!isDeleting && charIndex === current.length + 1) {
       delay = 2000;
       isDeleting = true;
     } else if (isDeleting && charIndex === 0) {
       isDeleting = false;
       roleIndex = (roleIndex + 1) % roles.length;
-      delay = 500;
+      delay = 450;
     }
-    
     setTimeout(type, delay);
   }
   type();
 })();
 
-// === COUNTER ANIMATION ===
-(function() {
+// ─── COUNTER ANIMATION ───
+(function () {
   const counters = document.querySelectorAll('.stat-number[data-count]');
-  
   const counterObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         const el = entry.target;
-        const target = parseInt(el.dataset.count);
+        const target = parseInt(el.dataset.count, 10);
         const suffix = el.dataset.suffix || '';
-        const duration = 2000;
+        const duration = 1800;
         const startTime = performance.now();
-        
+
         function update(currentTime) {
           const elapsed = currentTime - startTime;
           const progress = Math.min(elapsed / duration, 1);
           const eased = 1 - Math.pow(1 - progress, 3);
-          const current = Math.floor(eased * target);
-          el.textContent = current + suffix;
-          
+          el.textContent = Math.floor(eased * target) + suffix;
+
           if (progress < 1) {
             requestAnimationFrame(update);
           } else {
@@ -444,86 +399,17 @@ window.forceDownloadResume = function(e) {
         counterObserver.unobserve(el);
       }
     });
-  }, { threshold: 0.5 });
-  
+  }, { threshold: 0.45 });
+
   counters.forEach(c => counterObserver.observe(c));
 })();
 
-// === CURSOR SPARKLES ===
-(function() {
-  const canvas = document.getElementById('sparkles');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  
-  // Only enable on desktop
-  if (window.innerWidth < 900) return;
+// ─── DESKTOP POINTER SPOTLIGHT, 3D TILT & MAGNETIC CTAS ───
+(function () {
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-
-  window.addEventListener('resize', () => {
-    if (window.innerWidth >= 900) {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-  });
-
-  const particles = [];
-  let mouseX = 0;
-  let mouseY = 0;
-
-  window.addEventListener('mousemove', (e) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-    
-    // Create new sparkle on move
-    if (Math.random() > 0.5) {
-      particles.push({
-        x: mouseX,
-        y: mouseY,
-        vx: (Math.random() - 0.5) * 2,
-        vy: (Math.random() - 0.5) * 2 - 1, // slight upward drift
-        life: 1,
-        color: `hsl(${40 + Math.random() * 20}, 100%, 70%)`,
-        size: Math.random() * 3 + 1
-      });
-    }
-  });
-
-  function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.life -= 0.02; // fade out speed
-      
-      if (p.life <= 0) {
-        particles.splice(i, 1);
-        i--;
-        continue;
-      }
-      
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-      ctx.fillStyle = p.color;
-      ctx.globalAlpha = p.life;
-      ctx.fill();
-    }
-    
-    requestAnimationFrame(draw);
-  }
-  
-  draw();
-})();
-
-// === 3D TILT CARDS & LUXURY CURSOR SPOTLIGHT (DESKTOP) ===
-(function() {
-  if (window.matchMedia('(hover: none)').matches) return;
-
-  const luxuryCards = document.querySelectorAll('.luxury-card');
-  luxuryCards.forEach(card => {
+  document.querySelectorAll('.luxury-card').forEach(card => {
     card.addEventListener('mousemove', e => {
       const rect = card.getBoundingClientRect();
       card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
@@ -531,41 +417,30 @@ window.forceDownloadResume = function(e) {
     });
   });
 
-  const cards = document.querySelectorAll('.tilt-card');
-  cards.forEach(card => {
+  document.querySelectorAll('.tilt-card').forEach(card => {
     card.addEventListener('mousemove', e => {
       if (window.innerWidth < 900) return;
       const rect = card.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
-
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-
-      const tiltX = ((y - centerY) / centerY) * -6;
-      const tiltY = ((x - centerX) / centerX) * 6;
-
-      card.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale3d(1.015, 1.015, 1.015)`;
+      const tiltX = ((y - rect.height / 2) / (rect.height / 2)) * -5;
+      const tiltY = ((x - rect.width / 2) / (rect.width / 2)) * 5;
+      card.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale3d(1.012, 1.012, 1.012)`;
     });
-
     card.addEventListener('mouseleave', () => {
       card.style.transform = '';
     });
   });
 
-  // === MAGNETIC BUTTONS (DESKTOP) ===
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    const magnets = document.querySelectorAll('.btn-gold, .menu-toggle, .back-to-top, .brand-crest');
-    magnets.forEach(btn => {
-      btn.addEventListener('mousemove', (e) => {
-        const rect = btn.getBoundingClientRect();
-        const relX = (e.clientX - rect.left - rect.width / 2) * 0.22;
-        const relY = (e.clientY - rect.top - rect.height / 2) * 0.22;
-        btn.style.transform = `translate(${relX}px, ${relY}px)`;
-      });
-      btn.addEventListener('mouseleave', () => {
-        btn.style.transform = '';
-      });
+  document.querySelectorAll('.btn-gold, .btn-outline-luxury, .menu-toggle, .back-to-top, .brand-crest').forEach(btn => {
+    btn.addEventListener('mousemove', e => {
+      const rect = btn.getBoundingClientRect();
+      const relX = (e.clientX - rect.left - rect.width / 2) * 0.2;
+      const relY = (e.clientY - rect.top - rect.height / 2) * 0.2;
+      btn.style.transform = `translate(${relX}px, ${relY}px)`;
     });
-  }
+    btn.addEventListener('mouseleave', () => {
+      btn.style.transform = '';
+    });
+  });
 })();
