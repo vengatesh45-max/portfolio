@@ -309,18 +309,18 @@ window.hideProjectDetail = function () {
 // ─── RESUME DOWNLOAD (Force Mobile Download) ───
 window.forceDownloadResume = function (e) {
   e.preventDefault();
-  const url = e.currentTarget.href;
+  const url = e.currentTarget.getAttribute('href') || 'Vengatesh_Perumal_Resume.pdf';
   const btn = e.currentTarget;
   const originalText = btn.innerText;
   btn.innerText = 'Downloading...';
 
-  fetch(url)
+  fetch(url, { cache: 'no-store' })
     .then(res => {
       if (!res.ok) throw new Error('Network response was not ok');
       return res.blob();
     })
     .then(blob => {
-      const downloadBlob = new Blob([blob], { type: 'application/octet-stream' });
+      const downloadBlob = new Blob([blob], { type: 'application/pdf' });
       const blobUrl = window.URL.createObjectURL(downloadBlob);
 
       const a = document.createElement('a');
@@ -331,10 +331,13 @@ window.forceDownloadResume = function (e) {
       a.click();
 
       setTimeout(() => {
+        btn.innerText = originalText;
+      }, 600);
+
+      setTimeout(() => {
         document.body.removeChild(a);
         window.URL.revokeObjectURL(blobUrl);
-        btn.innerText = originalText;
-      }, 500);
+      }, 2500);
     })
     .catch(err => {
       console.error('Download failed:', err);
