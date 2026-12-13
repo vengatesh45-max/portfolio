@@ -1,10 +1,9 @@
 /* ═══════════════════════════════════════════════════════
-   VENGATESH PERUMAL — 3D LUXURY DIGITAL ART MUSEUM
-   360° Free-Look • Luminous Gallery Lighting • Guided Tour
+   VENGATESH PERUMAL — 3D SUNLIT GRAND ART GALLERY
+   Louvre-Inspired Barrel Vault • Herringbone Oak • Fast 360°
    ═══════════════════════════════════════════════════════ */
 
 import * as THREE from 'three';
-import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import profileUrl from './profile.jpg';
 
 (function () {
@@ -13,21 +12,21 @@ import profileUrl from './profile.jpg';
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isMobile = () => window.innerWidth <= 900;
 
-  // ─── MUSEUM ARTWORK DEFINITIONS (9 TOPICS) ───
+  // ─── 9 PORTFOLIO ARTWORKS (ALTERNATING LEFT / RIGHT + END CENTERPIECE) ───
   const ARTWORKS = [
-    { id: 0, num: '01', title: 'About Me',     side: 'left',  x: -5.42, y: 2.25, z: -2.0,   bay: 'Left · Bay I' },
-    { id: 1, num: '02', title: 'Education',    side: 'right', x:  5.42, y: 2.25, z: -6.2,   bay: 'Right · Bay I' },
-    { id: 2, num: '03', title: 'Skills',       side: 'left',  x: -5.42, y: 2.25, z: -15.5,  bay: 'Left · Bay II' },
-    { id: 3, num: '04', title: 'Projects',     side: 'right', x:  5.42, y: 2.25, z: -19.8,  bay: 'Right · Bay II' },
-    { id: 4, num: '05', title: 'Awards',       side: 'left',  x: -5.42, y: 2.25, z: -29.5,  bay: 'Left · Bay III' },
-    { id: 5, num: '06', title: 'Certificates', side: 'right', x:  5.42, y: 2.25, z: -33.8,  bay: 'Right · Bay III' },
-    { id: 6, num: '07', title: 'Achievements', side: 'left',  x: -5.42, y: 2.25, z: -43.5,  bay: 'Left · Bay IV' },
-    { id: 7, num: '08', title: 'Experience',   side: 'right', x:  5.42, y: 2.25, z: -47.8,  bay: 'Right · Bay IV' },
-    { id: 8, num: '09', title: 'Contact',      side: 'end',   x:  0.0,  y: 2.35, z: -61.75, bay: 'Sanctum · End' },
+    { id: 0, num: '01', title: 'About Me',     side: 'left',  x: -6.36, y: 2.85, z: -2.0,   bay: 'Left · Bay I' },
+    { id: 1, num: '02', title: 'Education',    side: 'right', x:  6.36, y: 2.85, z: -6.5,   bay: 'Right · Bay I' },
+    { id: 2, num: '03', title: 'Skills',       side: 'left',  x: -6.36, y: 2.85, z: -15.5,  bay: 'Left · Bay II' },
+    { id: 3, num: '04', title: 'Projects',     side: 'right', x:  6.36, y: 2.85, z: -20.0,  bay: 'Right · Bay II' },
+    { id: 4, num: '05', title: 'Awards',       side: 'left',  x: -6.36, y: 2.85, z: -29.5,  bay: 'Left · Bay III' },
+    { id: 5, num: '06', title: 'Certificates', side: 'right', x:  6.36, y: 2.85, z: -34.0,  bay: 'Right · Bay III' },
+    { id: 6, num: '07', title: 'Achievements', side: 'left',  x: -6.36, y: 2.85, z: -43.5,  bay: 'Left · Bay IV' },
+    { id: 7, num: '08', title: 'Experience',   side: 'right', x:  6.36, y: 2.85, z: -48.0,  bay: 'Right · Bay IV' },
+    { id: 8, num: '09', title: 'Contact',      side: 'end',   x:  0.0,  y: 2.9,  z: -62.72, bay: 'End Gallery' },
   ];
 
-  const Z_START = 6.2;
-  const Z_END = -55.2;
+  const Z_START = 7.2;
+  const Z_END = -55.8;
 
   // ─── DOM REFERENCES ───
   const loader           = document.getElementById('loader');
@@ -39,6 +38,7 @@ import profileUrl from './profile.jpg';
   const hud              = document.getElementById('museum-hud');
   const hudBottom        = document.getElementById('hud-bottom');
   const hudHome          = document.getElementById('hud-home');
+  const hudProximity     = document.getElementById('hud-proximity');
   const ambianceBtn      = document.getElementById('ambiance-toggle');
   const tourBtn          = document.getElementById('tour-toggle');
   const menuToggle       = document.getElementById('menu-toggle');
@@ -49,6 +49,9 @@ import profileUrl from './profile.jpg';
   const stepForwardBtn   = document.getElementById('step-forward');
   const compassResetBtn  = document.getElementById('compass-reset');
   const compassAngleEl   = document.getElementById('compass-angle');
+  const minimapVisitor   = document.getElementById('minimap-visitor');
+  const minimapCone      = document.getElementById('minimap-cone');
+  const minimapDots      = document.querySelectorAll('.mm-dot');
   const hoverPlaque      = document.getElementById('hover-plaque');
   const hoverPlaqueNum   = document.getElementById('hover-plaque-num');
   const hoverPlaqueTitle = document.getElementById('hover-plaque-title');
@@ -65,18 +68,17 @@ import profileUrl from './profile.jpg';
   // ─── STATE ───
   let hasEntered = false;
   let mode = 'corridor'; // 'corridor' | 'approaching' | 'inspecting' | 'returning'
-  let isLuminous = true; // Bright gallery lighting by default
+  let isDaylight = true;
   let tourActive = false;
 
   let targetZ = Z_START;
   let currentZ = Z_START;
   let savedCorridorZ = Z_START;
 
-  // 360° Camera Yaw & Pitch
   let targetYaw = 0;
   let currentYaw = 0;
-  let targetPitch = 0.02;
-  let currentPitch = 0.02;
+  let targetPitch = 0.03;
+  let currentPitch = 0.03;
 
   let activeArtworkIndex = -1;
   let hoveredIndex = -1;
@@ -85,9 +87,8 @@ import profileUrl from './profile.jpg';
   const pointerNDC = new THREE.Vector2();
   const keysPressed = new Set();
 
-  // Camera smooth state
-  const camPos = new THREE.Vector3(0, 1.78, Z_START);
-  const desiredCamPos = new THREE.Vector3(0, 1.78, Z_START);
+  const camPos = new THREE.Vector3(0, 1.82, Z_START);
+  const desiredCamPos = new THREE.Vector3(0, 1.82, Z_START);
   const camEuler = new THREE.Euler(0, 0, 0, 'YXZ');
 
   function shortestAngleDelta(from, to) {
@@ -97,180 +98,138 @@ import profileUrl from './profile.jpg';
     return diff;
   }
 
-  // ─── THREE.JS RENDERER & SCENE ───
+  // ─── FAST WEBGL RENDERER (SINGLE-PASS, 60-120FPS) ───
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
     powerPreference: 'high-performance',
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.38;
+  renderer.toneMappingExposure = 1.18;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x161412);
-  scene.fog = new THREE.FogExp2(0x161412, 0.0105);
+  scene.background = new THREE.Color(0xf4efe4);
+  scene.fog = new THREE.FogExp2(0xf2ece0, 0.0068);
 
-  const getFov = () => (isMobile() ? 68 : 54);
-  const camera = new THREE.PerspectiveCamera(getFov(), window.innerWidth / window.innerHeight, 0.1, 130);
+  const getFov = () => (isMobile() ? 66 : 56);
+  const camera = new THREE.PerspectiveCamera(getFov(), window.innerWidth / window.innerHeight, 0.1, 140);
   camera.position.copy(camPos);
 
-  // ─── ILLUMINATION SYSTEM (LUMINOUS DEFAULT + EVENING GALA) ───
-  const hemiLight = new THREE.HemisphereLight(0xfff1d6, 0x3a3228, 1.65);
+  // ─── 3 LIGHTWEIGHT ARCHITECTURAL LIGHTS (INSTANT SHADER COMPILE) ───
+  const hemiLight = new THREE.HemisphereLight(0xfffcf5, 0xc99c68, 1.45);
   scene.add(hemiLight);
 
-  const ambientLight = new THREE.AmbientLight(0xffe8c8, 0.55);
-  scene.add(ambientLight);
+  const sunLight = new THREE.DirectionalLight(0xfff5e0, 1.25);
+  sunLight.position.set(2.5, 14, -18);
+  scene.add(sunLight);
 
-  const entranceFill = new THREE.PointLight(0xffe8c4, 24.0, 28, 1.35);
-  entranceFill.position.set(0, 5.4, 5.2);
-  scene.add(entranceFill);
+  const ambientFill = new THREE.AmbientLight(0xfff7ea, 0.48);
+  scene.add(ambientFill);
 
-  const bayLights = [];
-  const skylightMats = [];
-
-  // ─── PROCEDURAL ARCHITECTURAL TEXTURES ───
-  function createStoneTexture() {
+  // ─── FAST PROCEDURAL LOUVRE TEXTURES ───
+  function createHerringboneOakTexture() {
     const c = document.createElement('canvas');
     c.width = 512; c.height = 512;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#312e29';
+    ctx.fillStyle = '#cf8f4a';
     ctx.fillRect(0, 0, 512, 512);
 
-    for (let i = 0; i < 6500; i++) {
-      const x = Math.random() * 512;
-      const y = Math.random() * 512;
-      const v = 38 + Math.floor(Math.random() * 24);
-      ctx.fillStyle = `rgba(${v + 2}, ${v}, ${v - 4}, 0.25)`;
-      ctx.fillRect(x, y, 2, 2);
+    const shades = ['#d69752', '#c88642', '#dea25e', '#bf7d39', '#d2904b'];
+    const step = 32;
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(110, 65, 22, 0.32)';
+
+    for (let y = -512; y < 1024; y += step) {
+      for (let x = -512; x < 1024; x += step * 2) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = shades[Math.abs(x + y) % shades.length];
+        ctx.fillRect(0, 0, step * 2, step);
+        ctx.strokeRect(0, 0, step * 2, step);
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(x + step, y + step);
+        ctx.rotate(-Math.PI / 4);
+        ctx.fillStyle = shades[Math.abs(x * 3 + y) % shades.length];
+        ctx.fillRect(0, 0, step * 2, step);
+        ctx.strokeRect(0, 0, step * 2, step);
+        ctx.restore();
+      }
     }
 
-    ctx.strokeStyle = 'rgba(18, 16, 14, 0.65)';
-    ctx.lineWidth = 2;
-    for (let y = 0; y <= 512; y += 128) {
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(4, 22);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  function createSkylightGridTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 512, 0);
+    g.addColorStop(0, '#efe7d6');
+    g.addColorStop(0.25, '#fffdf7');
+    g.addColorStop(0.5, '#ffffff');
+    g.addColorStop(0.75, '#fffdf7');
+    g.addColorStop(1, '#efe7d6');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+
+    ctx.strokeStyle = '#d9ceb8';
+    ctx.lineWidth = 10;
+    for (let x = 0; x <= 512; x += 128) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke();
+    }
+    for (let y = 0; y <= 512; y += 64) {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke();
     }
-    for (let x = 0; x <= 512; x += 256) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke();
-    }
-
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1, 12);
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
   }
 
-  function createSideWallTexture() {
+  function createCreamPlasterTexture() {
     const c = document.createElement('canvas');
-    c.width = 512; c.height = 512;
+    c.width = 256; c.height = 256;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#292622';
-    ctx.fillRect(0, 0, 512, 512);
+    ctx.fillStyle = '#ede6d6';
+    ctx.fillRect(0, 0, 256, 256);
 
-    for (let i = 0; i < 6000; i++) {
-      const x = Math.random() * 512;
-      const y = Math.random() * 512;
-      const v = 30 + Math.floor(Math.random() * 22);
-      ctx.fillStyle = `rgba(${v + 2}, ${v}, ${v - 3}, 0.28)`;
-      ctx.fillRect(x, y, 2, 2);
-    }
-
-    // Subtle vertical architectural panel seams
-    ctx.strokeStyle = 'rgba(15, 14, 12, 0.45)';
+    ctx.strokeStyle = 'rgba(182, 170, 148, 0.35)';
     ctx.lineWidth = 2;
-    for (let x = 0; x <= 512; x += 256) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke();
-    }
+    ctx.strokeRect(4, 4, 248, 248);
 
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(8, 2);
+    tex.repeat.set(14, 2);
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
-  }
-
-  function createMarbleOverlayTexture() {
-    const c = document.createElement('canvas');
-    c.width = 1024; c.height = 1024;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#0c0b0a';
-    ctx.fillRect(0, 0, 1024, 1024);
-
-    for (let v = 0; v < 30; v++) {
-      ctx.beginPath();
-      let x = Math.random() * 1024;
-      let y = Math.random() * 1024;
-      ctx.moveTo(x, y);
-      const isGold = v % 2 === 0;
-      ctx.strokeStyle = isGold ? 'rgba(218, 180, 105, 0.28)' : 'rgba(210, 202, 190, 0.18)';
-      ctx.lineWidth = Math.random() * 2.4 + 0.6;
-      for (let s = 0; s < 5; s++) {
-        const cx = x + (Math.random() - 0.5) * 240;
-        const cy = y + (Math.random() - 0.5) * 240;
-        x += (Math.random() - 0.5) * 280;
-        y += (Math.random() - 0.5) * 280;
-        ctx.quadraticCurveTo(cx, cy, x, y);
-      }
-      ctx.stroke();
-    }
-
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.72)';
-    ctx.lineWidth = 3;
-    for (let i = 0; i <= 1024; i += 256) {
-      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 1024); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(1024, i); ctx.stroke();
-    }
-
-    const tex = new THREE.CanvasTexture(c);
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(2, 10);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
-  }
-
-  function createLightBeamTexture() {
-    const c = document.createElement('canvas');
-    c.width = 128; c.height = 256;
-    const ctx = c.getContext('2d');
-    const grad = ctx.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0.0, 'rgba(255, 232, 178, 0.5)');
-    grad.addColorStop(0.5, 'rgba(232, 192, 118, 0.16)');
-    grad.addColorStop(1.0, 'rgba(205, 162, 88, 0.0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 128, 256);
-    return new THREE.CanvasTexture(c);
-  }
-
-  function createDustSprite() {
-    const c = document.createElement('canvas');
-    c.width = 32; c.height = 32;
-    const ctx = c.getContext('2d');
-    const g = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
-    g.addColorStop(0, 'rgba(255, 238, 192, 1)');
-    g.addColorStop(0.4, 'rgba(238, 200, 128, 0.45)');
-    g.addColorStop(1, 'rgba(238, 200, 128, 0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 32, 32);
-    return new THREE.CanvasTexture(c);
   }
 
   function createPlaqueTexture(num, title) {
     const c = document.createElement('canvas');
     c.width = 512; c.height = 128;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#1e1913';
+    ctx.fillStyle = '#faf6ee';
     ctx.fillRect(0, 0, 512, 128);
-    ctx.strokeStyle = '#d4ae64';
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#9e762c';
+    ctx.lineWidth = 5;
     ctx.strokeRect(8, 8, 496, 112);
-    ctx.fillStyle = '#d4ae64';
+    ctx.fillStyle = '#9e762c';
     ctx.font = '600 22px "Space Grotesk", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(`NO. ${num}`, 256, 46);
-    ctx.fillStyle = '#f5efe6';
-    ctx.font = '600 36px "Cinzel", serif';
+    ctx.fillStyle = '#1a1815';
+    ctx.font = '600 34px "Cinzel", serif';
     ctx.fillText(title.toUpperCase(), 256, 94);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -281,20 +240,20 @@ import profileUrl from './profile.jpg';
     const c = document.createElement('canvas');
     c.width = 512; c.height = 512;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#201c17';
+    ctx.fillStyle = '#e7dfd0';
     ctx.fillRect(0, 0, 512, 512);
-    ctx.strokeStyle = '#cfa44e';
-    ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.arc(256, 256, 200, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#9e762c';
+    ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.arc(256, 256, 196, 0, Math.PI * 2); ctx.stroke();
     ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(256, 256, 176, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = '#e7c888';
-    ctx.font = '700 116px "Cinzel", serif';
+    ctx.beginPath(); ctx.arc(256, 256, 174, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#24332b';
+    ctx.font = '700 118px "Cinzel", serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('VP', 256, 232);
-    ctx.fillStyle = '#f2ece1';
-    ctx.font = '500 24px "Space Grotesk", sans-serif';
-    ctx.fillText('PRIVATE GALLERY', 256, 332);
+    ctx.fillStyle = '#9e762c';
+    ctx.font = '600 22px "Space Grotesk", sans-serif';
+    ctx.fillText('GRAND GALLERY', 256, 330);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
@@ -302,23 +261,23 @@ import profileUrl from './profile.jpg';
 
   function createPaintingTexture(artIndex, portraitImg) {
     const c = document.createElement('canvas');
-    c.width = artIndex === 8 ? 900 : 720;
-    c.height = artIndex === 8 ? 660 : 880;
+    c.width = artIndex === 8 ? 800 : 640;
+    c.height = artIndex === 8 ? 520 : 720;
     const ctx = c.getContext('2d');
     const W = c.width;
     const H = c.height;
 
-    const bg = ctx.createRadialGradient(W * 0.5, H * 0.42, 30, W * 0.5, H * 0.5, W * 0.78);
+    const bg = ctx.createRadialGradient(W * 0.5, H * 0.42, 24, W * 0.5, H * 0.5, W * 0.78);
     const palettes = [
-      ['#523b23', '#1a140e'],
-      ['#563e24', '#18130e'],
-      ['#463826', '#161410'],
-      ['#4a3b26', '#141312'],
-      ['#5e4220', '#1a130c'],
-      ['#503b25', '#17130e'],
-      ['#503a20', '#16130e'],
-      ['#4a3622', '#15120e'],
-      ['#684b24', '#18130e'],
+      ['#7e5b38', '#2a1d12'],
+      ['#8b633c', '#2c2015'],
+      ['#695b45', '#221f18'],
+      ['#5f5a4d', '#1f2321'],
+      ['#986a35', '#2f1e10'],
+      ['#836443', '#2b2016'],
+      ['#86643a', '#281e13'],
+      ['#78593a', '#241a11'],
+      ['#a1743e', '#2c1f12'],
     ];
     const [mid, edge] = palettes[artIndex] || palettes[0];
     bg.addColorStop(0, mid);
@@ -329,98 +288,93 @@ import profileUrl from './profile.jpg';
     ctx.save();
     if (artIndex === 0 && portraitImg && portraitImg.complete && portraitImg.naturalWidth > 0) {
       const aspect = portraitImg.naturalWidth / portraitImg.naturalHeight;
-      let dw = W * 0.86;
+      let dw = W * 0.88;
       let dh = dw / aspect;
-      if (dh < H * 0.86) { dh = H * 0.86; dw = dh * aspect; }
-      ctx.globalAlpha = 0.94;
-      ctx.drawImage(portraitImg, (W - dw) / 2, (H - dh) * 0.32, dw, dh);
-      ctx.globalAlpha = 1;
-      const vig = ctx.createRadialGradient(W / 2, H * 0.44, W * 0.2, W / 2, H * 0.5, W * 0.68);
-      vig.addColorStop(0, 'rgba(235, 190, 108, 0.08)');
-      vig.addColorStop(0.68, 'rgba(26, 18, 12, 0.45)');
-      vig.addColorStop(1, 'rgba(12, 10, 8, 0.92)');
+      if (dh < H * 0.88) { dh = H * 0.88; dw = dh * aspect; }
+      ctx.drawImage(portraitImg, (W - dw) / 2, (H - dh) * 0.3, dw, dh);
+      const vig = ctx.createRadialGradient(W / 2, H * 0.44, W * 0.22, W / 2, H * 0.5, W * 0.68);
+      vig.addColorStop(0, 'rgba(255, 225, 168, 0.04)');
+      vig.addColorStop(0.72, 'rgba(32, 22, 14, 0.35)');
+      vig.addColorStop(1, 'rgba(18, 13, 9, 0.86)');
       ctx.fillStyle = vig;
       ctx.fillRect(0, 0, W, H);
     } else if (artIndex === 1) {
-      ctx.strokeStyle = 'rgba(242, 206, 138, 0.72)';
+      ctx.strokeStyle = 'rgba(255, 228, 172, 0.82)';
       ctx.lineWidth = 3.5;
-      ctx.beginPath(); ctx.arc(W / 2, H * 0.42, 180, Math.PI, 0); ctx.stroke();
+      ctx.beginPath(); ctx.arc(W / 2, H * 0.42, 160, Math.PI, 0); ctx.stroke();
       for (let i = -3; i <= 3; i++) {
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(230, 188, 114, 0.36)' : 'rgba(230, 188, 114, 0.18)';
-        ctx.fillRect(W / 2 + i * 58 - 10, H * 0.42, 20, 290);
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(248, 214, 152, 0.45)' : 'rgba(248, 214, 152, 0.24)';
+        ctx.fillRect(W / 2 + i * 52 - 9, H * 0.42, 18, 240);
       }
-      ctx.fillStyle = 'rgba(255, 224, 158, 0.45)';
-      ctx.beginPath(); ctx.arc(W / 2, H * 0.34, 48, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255, 236, 188, 0.55)';
+      ctx.beginPath(); ctx.arc(W / 2, H * 0.34, 42, 0, Math.PI * 2); ctx.fill();
     } else if (artIndex === 2) {
-      ctx.strokeStyle = 'rgba(240, 204, 132, 0.68)';
+      ctx.strokeStyle = 'rgba(252, 222, 162, 0.8)';
       ctx.lineWidth = 3;
-      [120, 195, 240].forEach(r => { ctx.beginPath(); ctx.arc(W / 2, H / 2, r, 0, Math.PI * 2); ctx.stroke(); });
-      ctx.strokeRect(W / 2 - 170, H / 2 - 170, 340, 340);
+      [105, 170, 210].forEach(r => { ctx.beginPath(); ctx.arc(W / 2, H / 2, r, 0, Math.PI * 2); ctx.stroke(); });
+      ctx.strokeRect(W / 2 - 145, H / 2 - 145, 290, 290);
       ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(Math.PI / 4);
-      ctx.strokeRect(-140, -140, 280, 280);
+      ctx.strokeRect(-120, -120, 240, 240);
       ctx.restore();
     } else if (artIndex === 3) {
-      for (let i = 0; i < 9; i++) {
-        const bx = 90 + i * 62;
-        const bh = 140 + ((i * 73) % 240);
-        ctx.fillStyle = `rgba(232, 192, 120, ${0.2 + (i % 3) * 0.1})`;
-        ctx.fillRect(bx, H * 0.62 - bh, 44, bh);
+      for (let i = 0; i < 8; i++) {
+        const bx = 80 + i * 62;
+        const bh = 120 + ((i * 73) % 210);
+        ctx.fillStyle = `rgba(246, 214, 152, ${0.28 + (i % 3) * 0.12})`;
+        ctx.fillRect(bx, H * 0.64 - bh, 42, bh);
       }
-      ctx.strokeStyle = 'rgba(250, 220, 156, 0.72)';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(60, H * 0.62); ctx.lineTo(W - 60, H * 0.62); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 232, 178, 0.85)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(54, H * 0.64); ctx.lineTo(W - 54, H * 0.64); ctx.stroke();
     } else if (artIndex === 4) {
-      ctx.strokeStyle = 'rgba(246, 210, 132, 0.78)';
+      ctx.strokeStyle = 'rgba(255, 226, 158, 0.88)';
       ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(W / 2, H * 0.45, 175, 0.35 * Math.PI, 0.65 * Math.PI, true); ctx.stroke();
-      ctx.fillStyle = 'rgba(244, 202, 118, 0.56)';
+      ctx.beginPath(); ctx.arc(W / 2, H * 0.45, 150, 0.35 * Math.PI, 0.65 * Math.PI, true); ctx.stroke();
+      ctx.fillStyle = 'rgba(252, 214, 134, 0.65)';
       ctx.beginPath();
-      ctx.moveTo(W / 2 - 80, H * 0.34); ctx.lineTo(W / 2 + 80, H * 0.34);
-      ctx.lineTo(W / 2 + 26, H * 0.54); ctx.lineTo(W / 2 - 26, H * 0.54); ctx.closePath(); ctx.fill();
-      ctx.fillRect(W / 2 - 12, H * 0.54, 24, 110);
-      ctx.fillRect(W / 2 - 64, H * 0.66, 128, 18);
+      ctx.moveTo(W / 2 - 70, H * 0.34); ctx.lineTo(W / 2 + 70, H * 0.34);
+      ctx.lineTo(W / 2 + 24, H * 0.54); ctx.lineTo(W / 2 - 24, H * 0.54); ctx.closePath(); ctx.fill();
+      ctx.fillRect(W / 2 - 11, H * 0.54, 22, 95);
+      ctx.fillRect(W / 2 - 56, H * 0.66, 112, 16);
     } else if (artIndex === 5) {
-      ctx.fillStyle = 'rgba(242, 228, 200, 0.24)';
+      ctx.fillStyle = 'rgba(250, 240, 218, 0.3)';
       ctx.fillRect(W * 0.22, H * 0.22, W * 0.56, H * 0.56);
-      ctx.strokeStyle = 'rgba(232, 194, 122, 0.65)';
+      ctx.strokeStyle = 'rgba(246, 212, 146, 0.78)';
       ctx.lineWidth = 2.5;
       ctx.strokeRect(W * 0.25, H * 0.25, W * 0.5, H * 0.5);
-      ctx.fillStyle = 'rgba(196, 82, 64, 0.82)';
-      ctx.beginPath(); ctx.arc(W * 0.5, H * 0.63, 38, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(205, 86, 68, 0.88)';
+      ctx.beginPath(); ctx.arc(W * 0.5, H * 0.62, 34, 0, Math.PI * 2); ctx.fill();
     } else if (artIndex === 6) {
       for (let i = 0; i < 4; i++) {
-        const mw = 68;
-        const mh = 130 + i * 85;
-        ctx.fillStyle = `rgba(238, 196, 120, ${0.26 + i * 0.1})`;
-        ctx.fillRect(150 + i * 115, H * 0.74 - mh, mw, mh);
+        const mw = 62;
+        const mh = 110 + i * 72;
+        ctx.fillStyle = `rgba(248, 212, 144, ${0.32 + i * 0.12})`;
+        ctx.fillRect(130 + i * 102, H * 0.74 - mh, mw, mh);
       }
     } else if (artIndex === 7) {
-      [[W * 0.42, H * 0.44, 125], [W * 0.62, H * 0.58, 86]].forEach(([gx, gy, gr]) => {
-        ctx.strokeStyle = 'rgba(240, 204, 130, 0.68)';
+      [[W * 0.42, H * 0.44, 110], [W * 0.62, H * 0.58, 76]].forEach(([gx, gy, gr]) => {
+        ctx.strokeStyle = 'rgba(252, 220, 152, 0.8)';
         ctx.lineWidth = 3.5;
         ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.stroke();
         ctx.beginPath(); ctx.arc(gx, gy, gr * 0.6, 0, Math.PI * 2); ctx.stroke();
       });
     } else {
-      const glow = ctx.createRadialGradient(W / 2, H * 0.42, 18, W / 2, H * 0.45, 270);
-      glow.addColorStop(0, 'rgba(255, 238, 188, 0.94)');
-      glow.addColorStop(0.45, 'rgba(226, 182, 102, 0.44)');
-      glow.addColorStop(1, 'rgba(24, 18, 12, 0)');
+      const glow = ctx.createRadialGradient(W / 2, H * 0.45, 16, W / 2, H * 0.45, 240);
+      glow.addColorStop(0, 'rgba(255, 246, 214, 0.96)');
+      glow.addColorStop(0.5, 'rgba(235, 192, 114, 0.52)');
+      glow.addColorStop(1, 'rgba(32, 22, 14, 0)');
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = 'rgba(250, 222, 158, 0.72)';
+      ctx.strokeStyle = 'rgba(255, 234, 182, 0.85)';
       ctx.lineWidth = 3.5;
-      ctx.beginPath(); ctx.arc(W / 2, H * 0.48, 120, Math.PI, 0); ctx.lineTo(W / 2 + 120, H * 0.8);
-      ctx.moveTo(W / 2 - 120, H * 0.48); ctx.lineTo(W / 2 - 120, H * 0.8); ctx.stroke();
+      ctx.beginPath(); ctx.arc(W / 2, H * 0.48, 108, Math.PI, 0); ctx.lineTo(W / 2 + 108, H * 0.8);
+      ctx.moveTo(W / 2 - 108, H * 0.48); ctx.lineTo(W / 2 - 108, H * 0.8); ctx.stroke();
     }
 
-    ctx.fillStyle = 'rgba(255, 240, 210, 0.025)';
-    for (let y = 0; y < H; y += 6) ctx.fillRect(0, y, W, 1);
-
-    ctx.fillStyle = 'rgba(245, 239, 228, 0.82)';
-    ctx.font = '500 22px "Cinzel", serif';
+    ctx.fillStyle = 'rgba(255, 248, 232, 0.92)';
+    ctx.font = '600 22px "Cinzel", serif';
     ctx.textAlign = 'center';
-    ctx.fillText(ARTWORKS[artIndex].title.toUpperCase(), W / 2, H - 36);
+    ctx.fillText(ARTWORKS[artIndex].title.toUpperCase(), W / 2, H - 30);
     ctx.restore();
 
     const tex = new THREE.CanvasTexture(c);
@@ -428,198 +382,163 @@ import profileUrl from './profile.jpg';
     return tex;
   }
 
-  // ─── BUILD MUSEUM CORRIDOR ARCHITECTURE ───
-  const stoneTex = createStoneTexture();
-  stoneTex.repeat.set(3, 2);
-  const sideWallTex = createSideWallTexture();
-  const marbleOverlayTex = createMarbleOverlayTexture();
-  const lightBeamTex = createLightBeamTexture();
+  // ─── BUILD LOUVRE GRAND GALLERY ARCHITECTURE ───
+  const corridorLen = 74;
+  const corridorCenterZ = -27;
+  const wallX = 6.5;
 
-  const wallMat = new THREE.MeshStandardMaterial({ map: sideWallTex, roughness: 0.78, metalness: 0.08 });
-  const archWallMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.74, metalness: 0.1 });
-  const archWoodMat = new THREE.MeshStandardMaterial({ color: 0x4b321e, roughness: 0.42, metalness: 0.24 });
-  const ceilingMat = new THREE.MeshStandardMaterial({ color: 0x1c1916, roughness: 0.86 });
+  const floorTex = createHerringboneOakTexture();
+  const plasterTex = createCreamPlasterTexture();
+  const skylightTex = createSkylightGridTexture();
 
-  // Reflective Black Marble Floor
-  const floorGeo = new THREE.PlaneGeometry(12, 76);
-  const reflectorRes = isMobile() ? 512 : 1024;
-  const floorReflector = new Reflector(floorGeo, {
-    clipBias: 0.003,
-    textureWidth: reflectorRes,
-    textureHeight: reflectorRes,
-    color: 0x7a7266,
+  const floorMat = new THREE.MeshStandardMaterial({
+    map: floorTex,
+    roughness: 0.28,
+    metalness: 0.08,
   });
-  floorReflector.rotation.x = -Math.PI / 2;
-  floorReflector.position.set(0, 0, -28);
-  scene.add(floorReflector);
 
-  const marbleOverlay = new THREE.Mesh(
-    floorGeo,
-    new THREE.MeshStandardMaterial({
-      map: marbleOverlayTex,
-      roughness: 0.12,
-      metalness: 0.18,
-      transparent: true,
-      opacity: 0.58,
-    })
-  );
-  marbleOverlay.rotation.x = -Math.PI / 2;
-  marbleOverlay.position.set(0, 0.005, -28);
-  scene.add(marbleOverlay);
+  const plasterMat = new THREE.MeshStandardMaterial({
+    map: plasterTex,
+    roughness: 0.78,
+    metalness: 0.02,
+  });
 
-  const corridorLen = 73;
-  const corridorCenterZ = -26.5;
+  const friezeMat = new THREE.MeshStandardMaterial({
+    color: 0xe3dac7,
+    roughness: 0.75,
+  });
 
-  const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(corridorLen, 7.6), wallMat);
+  const marblePlinthMat = new THREE.MeshStandardMaterial({
+    color: 0x1e2c24,
+    roughness: 0.22,
+    metalness: 0.14,
+  });
+
+  const alcoveMat = new THREE.MeshStandardMaterial({
+    color: 0x35433b,
+    roughness: 0.65,
+    metalness: 0.06,
+  });
+
+  // Sunlit Herringbone Oak Floor
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(wallX * 2, corridorLen), floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(0, 0, corridorCenterZ);
+  scene.add(floor);
+
+  // Side Cream Plaster Walls
+  const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(corridorLen, 6.2), plasterMat);
   leftWall.rotation.y = Math.PI / 2;
-  leftWall.position.set(-5.6, 3.8, corridorCenterZ);
+  leftWall.position.set(-wallX, 3.1, corridorCenterZ);
   scene.add(leftWall);
 
-  const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(corridorLen, 7.6), wallMat);
+  const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(corridorLen, 6.2), plasterMat);
   rightWall.rotation.y = -Math.PI / 2;
-  rightWall.position.set(5.6, 3.8, corridorCenterZ);
+  rightWall.position.set(wallX, 3.1, corridorCenterZ);
   scene.add(rightWall);
 
-  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(11.4, corridorLen), ceilingMat);
-  ceiling.rotation.x = Math.PI / 2;
-  ceiling.position.set(0, 7.5, corridorCenterZ);
-  scene.add(ceiling);
+  // Green-black marble plinth & upper frieze along both walls (like Louvre photo)
+  [-wallX + 0.08, wallX - 0.08].forEach(bx => {
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.56, corridorLen), marblePlinthMat);
+    plinth.position.set(bx, 0.28, corridorCenterZ);
+    scene.add(plinth);
 
-  const endWall = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 7.6), archWallMat);
-  endWall.position.set(0, 3.8, -62.2);
+    const upperTrim = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.48, corridorLen), friezeMat);
+    upperTrim.position.set(bx, 5.75, corridorCenterZ);
+    scene.add(upperTrim);
+  });
+
+  // Far End Wall + Twin Daylight Portal Doorways flanking Centerpiece 09 Contact
+  const endWall = new THREE.Mesh(new THREE.PlaneGeometry(wallX * 2, 12.8), plasterMat);
+  endWall.position.set(0, 6.4, -63.0);
   scene.add(endWall);
 
-  // Finished Grand Entrance Wall behind camera (for 360° look behind!)
-  const backWall = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 7.6), archWallMat);
+  const endArchOutline = new THREE.Mesh(
+    new THREE.TorusGeometry(6.42, 0.12, 8, 28, Math.PI),
+    friezeMat
+  );
+  endArchOutline.position.set(0, 5.8, -62.9);
+  scene.add(endArchOutline);
+
+  const doorwayLightMat = new THREE.MeshBasicMaterial({ color: 0xfffaf0 });
+  [-4.4, 4.4].forEach(dx => {
+    const doorPortal = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 3.8), doorwayLightMat);
+    doorPortal.position.set(dx, 1.9, -62.94);
+    scene.add(doorPortal);
+
+    const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.9, 4.0, 0.12), marblePlinthMat);
+    doorFrame.position.set(dx, 2.0, -62.98);
+    scene.add(doorFrame);
+  });
+
+  // Finished Entrance Rear Wall (for 360° look behind)
+  const backWall = new THREE.Mesh(new THREE.PlaneGeometry(wallX * 2, 12.8), plasterMat);
   backWall.rotation.y = Math.PI;
-  backWall.position.set(0, 3.8, 10.0);
+  backWall.position.set(0, 6.4, 10.0);
   scene.add(backWall);
 
   const entranceCrest = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.6, 2.6),
-    new THREE.MeshStandardMaterial({ map: createEntranceSealTexture(), roughness: 0.4, metalness: 0.35 })
+    new THREE.PlaneGeometry(2.8, 2.8),
+    new THREE.MeshBasicMaterial({ map: createEntranceSealTexture() })
   );
   entranceCrest.rotation.y = Math.PI;
-  entranceCrest.position.set(0, 3.0, 9.94);
+  entranceCrest.position.set(0, 3.0, 9.92);
   scene.add(entranceCrest);
 
-  // Baseboards
-  const baseboardMat = new THREE.MeshStandardMaterial({ color: 0x221d18, roughness: 0.35, metalness: 0.35 });
-  [-5.52, 5.52].forEach(bx => {
-    const base = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, corridorLen), baseboardMat);
-    base.position.set(bx, 0.12, corridorCenterZ);
-    scene.add(base);
-  });
+  // ─── BARREL VAULT CEILING + COFFERED GLASS SKYLIGHT ───
+  const vaultGeo = new THREE.CylinderGeometry(wallX, wallX, corridorLen, 24, 1, true, Math.PI / 2, Math.PI);
+  vaultGeo.rotateX(Math.PI / 2);
+  const vaultMesh = new THREE.Mesh(
+    vaultGeo,
+    new THREE.MeshStandardMaterial({ color: 0xf0e9da, roughness: 0.78, side: THREE.BackSide })
+  );
+  vaultMesh.position.set(0, 5.8, corridorCenterZ);
+  scene.add(vaultMesh);
 
-  // Recessed Warm Ceiling Skylights & Bay Illumination
-  function createSkylightCoffer(zPos) {
-    const frame = new THREE.Mesh(
-      new THREE.BoxGeometry(4.2, 0.18, 4.2),
-      archWoodMat
-    );
-    frame.position.set(0, 7.42, zPos);
-    scene.add(frame);
+  const skylightGeo = new THREE.CylinderGeometry(wallX - 0.04, wallX - 0.04, corridorLen - 4, 14, 1, true, Math.PI - 0.62, 1.24);
+  skylightGeo.rotateX(Math.PI / 2);
+  const skylightMat = new THREE.MeshBasicMaterial({ map: skylightTex, color: 0xffffff, side: THREE.BackSide });
+  const skylightMesh = new THREE.Mesh(skylightGeo, skylightMat);
+  skylightMesh.position.set(0, 5.8, corridorCenterZ);
+  scene.add(skylightMesh);
 
-    const glowMat = new THREE.MeshBasicMaterial({ color: 0xfbe5be });
-    skylightMats.push(glowMat);
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 3.8), glowMat);
-    panel.rotation.x = Math.PI / 2;
-    panel.position.set(0, 7.32, zPos);
-    scene.add(panel);
-
-    const bayLight = new THREE.PointLight(0xffe6bd, 26.0, 24, 1.35);
-    bayLight.position.set(0, 6.4, zPos);
-    scene.add(bayLight);
-    bayLights.push(bayLight);
+  // Transverse arched vault ribs
+  const ribGeo = new THREE.TorusGeometry(wallX - 0.06, 0.12, 8, 26, Math.PI);
+  for (let z = 6; z >= -60; z -= 6) {
+    const rib = new THREE.Mesh(ribGeo, friezeMat);
+    rib.position.set(0, 5.8, z);
+    scene.add(rib);
   }
-  [-3.5, -17.0, -31.0, -45.0, -57.0].forEach(createSkylightCoffer);
 
-  // Luxury Gallery Viewing Benches (Reflects crisply on marble floor & completes 360° room)
+  // ─── CENTER MUSEUM VIEWING BENCHES (MATCHING PHOTO) ───
+  const leatherMat = new THREE.MeshStandardMaterial({ color: 0x221f1d, roughness: 0.42, metalness: 0.08 });
+  const benchBaseMat = new THREE.MeshStandardMaterial({ color: 0xc2b296, roughness: 0.5, metalness: 0.18 });
+
   function createGalleryBench(zPos) {
-    const benchGroup = new THREE.Group();
-    benchGroup.position.set(0, 0, zPos);
+    const bench = new THREE.Group();
+    bench.position.set(0, 0, zPos);
 
-    const seat = new THREE.Mesh(
-      new THREE.BoxGeometry(2.6, 0.12, 0.85),
-      new THREE.MeshStandardMaterial({ color: 0x221912, roughness: 0.35, metalness: 0.2 })
-    );
-    seat.position.y = 0.48;
-    benchGroup.add(seat);
+    const cushion = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.16, 4.2), leatherMat);
+    cushion.position.y = 0.48;
+    bench.add(cushion);
 
-    const brassLegMat = new THREE.MeshStandardMaterial({ color: 0xc9a35b, roughness: 0.28, metalness: 0.85 });
-    [-1.05, 1.05].forEach(lx => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.44, 0.72), brassLegMat);
-      leg.position.set(lx, 0.22, 0);
-      benchGroup.add(leg);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.08, 4.05), benchBaseMat);
+    frame.position.y = 0.36;
+    bench.add(frame);
+
+    [-0.55, 0.55].forEach(lx => {
+      [-1.75, 0, 1.75].forEach(lz => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.035, 0.34, 8), benchBaseMat);
+        leg.position.set(lx, 0.17, lz);
+        bench.add(leg);
+      });
     });
-    scene.add(benchGroup);
+    scene.add(bench);
   }
-  createGalleryBench(-17.5);
-  createGalleryBench(-45.5);
+  [-4.5, -18.0, -32.0, -46.0].forEach(createGalleryBench);
 
-  // ─── 4 GRAND ARCHITECTURAL ARCHES ───
-  function createArchway(zPos) {
-    const group = new THREE.Group();
-    group.position.set(0, 0, zPos);
-
-    const W = 11.2, H = 7.5, R = 3.75, springY = 2.45;
-
-    const wallShape = new THREE.Shape();
-    wallShape.moveTo(-W / 2, 0);
-    wallShape.lineTo(W / 2, 0);
-    wallShape.lineTo(W / 2, H);
-    wallShape.lineTo(-W / 2, H);
-    wallShape.closePath();
-
-    const archHole = new THREE.Path();
-    archHole.moveTo(-R, 0);
-    archHole.lineTo(-R, springY);
-    archHole.absarc(0, springY, R, Math.PI, 0, true);
-    archHole.lineTo(R, 0);
-    archHole.closePath();
-    wallShape.holes.push(archHole);
-
-    const wallGeo = new THREE.ExtrudeGeometry(wallShape, { depth: 0.55, bevelEnabled: false });
-    wallGeo.translate(0, 0, -0.275);
-    group.add(new THREE.Mesh(wallGeo, archWallMat));
-
-    const trimShape = new THREE.Shape();
-    const ROuter = R + 0.34;
-    trimShape.moveTo(-ROuter, 0);
-    trimShape.lineTo(-ROuter, springY);
-    trimShape.absarc(0, springY, ROuter, Math.PI, 0, true);
-    trimShape.lineTo(ROuter, 0);
-    trimShape.lineTo(R, 0);
-    trimShape.lineTo(R, springY);
-    trimShape.absarc(0, springY, R, 0, Math.PI, false);
-    trimShape.lineTo(-R, 0);
-    trimShape.closePath();
-
-    const trimGeo = new THREE.ExtrudeGeometry(trimShape, { depth: 0.72, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2 });
-    trimGeo.translate(0, 0, -0.36);
-    group.add(new THREE.Mesh(trimGeo, archWoodMat));
-
-    const archLight = new THREE.PointLight(0xffe1ae, 16.0, 18, 1.4);
-    archLight.position.set(0, 6.1, 0);
-    group.add(archLight);
-    bayLights.push(archLight);
-
-    scene.add(group);
-  }
-  [-10, -24, -38, -52].forEach(createArchway);
-
-  // ─── 9 FRAMED PAINTINGS + SPOTLIGHTS + VOLUMETRIC CONES ───
-  const goldFrameMat = new THREE.MeshStandardMaterial({ color: 0xd6aa52, roughness: 0.25, metalness: 0.88 });
-  const innerBezelMat = new THREE.MeshStandardMaterial({ color: 0x1a1510, roughness: 0.58, metalness: 0.2 });
-  const coneMatBase = new THREE.MeshBasicMaterial({
-    map: lightBeamTex,
-    transparent: true,
-    opacity: 0.16,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-  });
-
+  // ─── 9 MONUMENTAL FRAMED ARTWORKS IN SAGE-ALCOVE PANELS ───
+  const goldFrameMat = new THREE.MeshStandardMaterial({ color: 0xcfa34f, roughness: 0.28, metalness: 0.85 });
   const interactiveMeshes = [];
   const paintingObjects = [];
   const portraitImg = new Image();
@@ -633,67 +552,49 @@ import profileUrl from './profile.jpg';
     else if (art.side === 'right') group.rotation.y = -Math.PI / 2;
 
     const isEnd = art.side === 'end';
-    const canvasW = isEnd ? 3.2 : 2.3;
-    const canvasH = isEnd ? 2.4 : 2.85;
-    const frameThick = 0.22;
+    const canvasW = isEnd ? 5.2 : 3.2;
+    const canvasH = isEnd ? 3.2 : 3.55;
 
-    group.add(new THREE.Mesh(
-      new THREE.BoxGeometry(canvasW + frameThick * 2, canvasH + frameThick * 2, 0.16),
+    // Sage-olive architectural wall alcove surround (just like photo)
+    const alcove = new THREE.Mesh(
+      new THREE.BoxGeometry(canvasW + 0.65, canvasH + 0.65, 0.08),
+      alcoveMat
+    );
+    group.add(alcove);
+
+    // Gilded gold picture frame
+    const goldFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(canvasW + 0.28, canvasH + 0.28, 0.15),
       goldFrameMat
-    ));
-    group.add(new THREE.Mesh(
-      new THREE.BoxGeometry(canvasW + 0.14, canvasH + 0.14, 0.19),
-      innerBezelMat
-    ));
+    );
+    group.add(goldFrame);
 
+    // Artwork canvas
     const artMat = new THREE.MeshStandardMaterial({
       map: createPaintingTexture(idx, portraitImg),
-      roughness: 0.42,
-      metalness: 0.05,
-      emissive: new THREE.Color(0x3a2812),
-      emissiveIntensity: 0.28,
+      roughness: 0.45,
+      metalness: 0.04,
+      emissive: new THREE.Color(0x2a1f14),
+      emissiveIntensity: 0.22,
     });
     const artMesh = new THREE.Mesh(new THREE.PlaneGeometry(canvasW, canvasH), artMat);
-    artMesh.position.z = 0.105;
+    artMesh.position.z = 0.095;
     artMesh.userData.artworkIndex = idx;
     group.add(artMesh);
     interactiveMeshes.push(artMesh);
 
+    // Museum plaque
     const plaqueMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.15, 0.28),
+      new THREE.PlaneGeometry(1.3, 0.32),
       new THREE.MeshBasicMaterial({ map: createPlaqueTexture(art.num, art.title) })
     );
-    plaqueMesh.position.set(0, -canvasH / 2 - 0.44, 0.02);
+    plaqueMesh.position.set(0, -canvasH / 2 - 0.56, 0.04);
     plaqueMesh.userData.artworkIndex = idx;
     group.add(plaqueMesh);
     interactiveMeshes.push(plaqueMesh);
 
-    const spotTarget = new THREE.Object3D();
-    spotTarget.position.set(0, 0, 0.1);
-    group.add(spotTarget);
-
-    const baseSpot = isEnd ? 44 : 34;
-    const spot = new THREE.SpotLight(0xffe6b6, baseSpot, 16, Math.PI / 5.2, 0.78, 1.25);
-    spot.position.set(0, 3.3, 2.35);
-    spot.target = spotTarget;
-    group.add(spot);
-
-    const fixture = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.08, 0.1, 0.24, 12),
-      new THREE.MeshStandardMaterial({ color: 0x201d19, metalness: 0.6, roughness: 0.4 })
-    );
-    fixture.position.set(0, 3.35, 2.35);
-    fixture.rotation.x = Math.PI / 5;
-    group.add(fixture);
-
-    const coneMat = coneMatBase.clone();
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(1.45, 4.4, 24, 1, true), coneMat);
-    cone.position.set(0, 1.4, 1.2);
-    cone.rotation.x = -0.58;
-    group.add(cone);
-
     scene.add(group);
-    paintingObjects.push({ art, group, artMesh, artMat, spot, coneMat, baseSpot });
+    paintingObjects.push({ art, group, artMesh, artMat, goldFrame });
   });
 
   portraitImg.onload = () => {
@@ -705,56 +606,41 @@ import profileUrl from './profile.jpg';
     }
   };
 
-  // ─── FLOATING ATMOSPHERIC DUST MOTES ───
-  const dustCount = isMobile() ? 120 : 220;
-  const dustPos = new Float32Array(dustCount * 3);
-  for (let i = 0; i < dustCount; i++) {
-    dustPos[i * 3]     = (Math.random() - 0.5) * 9.5;
-    dustPos[i * 3 + 1] = 0.4 + Math.random() * 5.8;
-    dustPos[i * 3 + 2] = 6 - Math.random() * 67;
-  }
-  const dustGeo = new THREE.BufferGeometry();
-  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-  const dustPoints = new THREE.Points(dustGeo, new THREE.PointsMaterial({
-    size: 0.085,
-    map: createDustSprite(),
-    transparent: true,
-    opacity: 0.46,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-  }));
-  scene.add(dustPoints);
-
-  // ─── AMBIANCE TOGGLE (LUMINOUS <-> EVENING) ───
-  function applyAmbiance(luminous) {
-    isLuminous = luminous;
-    if (luminous) {
-      scene.background.setHex(0x161412);
-      scene.fog.color.setHex(0x161412);
-      scene.fog.density = 0.0105;
-      renderer.toneMappingExposure = 1.38;
-      hemiLight.intensity = 1.65;
-      ambientLight.intensity = 0.55;
-      entranceFill.intensity = 24.0;
-      bayLights.forEach(l => { l.intensity = l.position.y > 6.2 ? 26.0 : 16.0; });
-      skylightMats.forEach(m => { m.color.setHex(0xfbe5be); });
-      paintingObjects.forEach(p => { p.artMat.emissiveIntensity = 0.28; });
-      ambianceBtn.textContent = '☀ Luminous';
+  // ─── DAYLIGHT <-> EVENING AMBIANCE TOGGLE ───
+  function applyAmbiance(daylight) {
+    isDaylight = daylight;
+    document.body.classList.toggle('evening-mode', !daylight);
+    if (daylight) {
+      scene.background.setHex(0xf4efe4);
+      scene.fog.color.setHex(0xf2ece0);
+      scene.fog.density = 0.0068;
+      renderer.toneMappingExposure = 1.18;
+      hemiLight.color.setHex(0xfffcf5);
+      hemiLight.groundColor.setHex(0xc99c68);
+      hemiLight.intensity = 1.45;
+      sunLight.intensity = 1.25;
+      ambientFill.intensity = 0.48;
+      skylightMat.color.setHex(0xffffff);
+      doorwayLightMat.color.setHex(0xfffaf0);
+      paintingObjects.forEach(p => { p.artMat.emissiveIntensity = 0.22; });
+      ambianceBtn.textContent = '☀ Daylight';
     } else {
-      scene.background.setHex(0x070706);
-      scene.fog.color.setHex(0x070706);
-      scene.fog.density = 0.018;
-      renderer.toneMappingExposure = 1.05;
-      hemiLight.intensity = 0.6;
-      ambientLight.intensity = 0.18;
-      entranceFill.intensity = 8.0;
-      bayLights.forEach(l => { l.intensity = l.position.y > 6.2 ? 8.0 : 6.0; });
-      skylightMats.forEach(m => { m.color.setHex(0x52412c); });
-      paintingObjects.forEach(p => { p.artMat.emissiveIntensity = 0.14; });
+      scene.background.setHex(0x11100e);
+      scene.fog.color.setHex(0x11100e);
+      scene.fog.density = 0.012;
+      renderer.toneMappingExposure = 0.92;
+      hemiLight.color.setHex(0x887458);
+      hemiLight.groundColor.setHex(0x1e1610);
+      hemiLight.intensity = 0.68;
+      sunLight.intensity = 0.35;
+      ambientFill.intensity = 0.22;
+      skylightMat.color.setHex(0x3a3228);
+      doorwayLightMat.color.setHex(0x504538);
+      paintingObjects.forEach(p => { p.artMat.emissiveIntensity = 0.42; });
       ambianceBtn.textContent = '☾ Evening';
     }
   }
-  ambianceBtn.addEventListener('click', () => applyAmbiance(!isLuminous));
+  ambianceBtn.addEventListener('click', () => applyAmbiance(!isDaylight));
 
   // ─── GUIDED CURATOR TOUR ───
   function stopTour() {
@@ -771,16 +657,16 @@ import profileUrl from './profile.jpg';
     if (tourActive && targetZ <= Z_END + 1) targetZ = Z_START;
   });
 
-  // ─── LANDING ENTRANCE LOGIC ───
-  window.addEventListener('load', () => {
-    setTimeout(() => loader.classList.add('done'), 550);
-  });
+  // ─── FAST PRELOADER & ENTRANCE ───
+  const dismissLoader = () => loader.classList.add('done');
+  if (document.readyState === 'complete') setTimeout(dismissLoader, 120);
+  else window.addEventListener('load', () => setTimeout(dismissLoader, 120));
 
   if (facade && landing && !isMobile()) {
     landing.addEventListener('mousemove', (e) => {
       if (hasEntered) return;
-      const rx = (e.clientX / window.innerWidth - 0.5) * 7;
-      const ry = (e.clientY / window.innerHeight - 0.5) * -7;
+      const rx = (e.clientX / window.innerWidth - 0.5) * 6;
+      const ry = (e.clientY / window.innerHeight - 0.5) * -6;
       facade.style.transform = `rotateX(${ry}deg) rotateY(${rx}deg)`;
     });
     landing.addEventListener('mouseleave', () => { facade.style.transform = ''; });
@@ -795,7 +681,7 @@ import profileUrl from './profile.jpg';
     setTimeout(() => {
       landing.classList.add('entered');
       hud.classList.remove('hidden');
-    }, 900);
+    }, 340);
   }
   doors.addEventListener('click', enterMuseum);
   doors.addEventListener('keydown', (e) => {
@@ -808,8 +694,10 @@ import profileUrl from './profile.jpg';
   }
 
   function updateCorridorProgress() {
-    const pct = ((Z_START - targetZ) / (Z_START - Z_END)) * 100;
-    if (corridorFill) corridorFill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    const ratio = Math.max(0, Math.min(1, (Z_START - targetZ) / (Z_START - Z_END)));
+    if (corridorFill) corridorFill.style.width = `${ratio * 100}%`;
+    if (minimapVisitor) minimapVisitor.style.top = `${4 + ratio * 90}%`;
+    if (minimapCone) minimapCone.style.top = `${4 + ratio * 90}%`;
 
     let closest = 0;
     let bestDist = Infinity;
@@ -818,6 +706,10 @@ import profileUrl from './profile.jpg';
       if (d < bestDist) { bestDist = d; closest = i; }
     });
     trackPips.forEach((pip, i) => pip.classList.toggle('active', i === closest));
+    minimapDots.forEach((dot, i) => dot.classList.toggle('active', i === closest));
+    if (hudProximity) {
+      hudProximity.textContent = targetZ > Z_START - 2 ? 'Grand Gallery · Entrance' : `Near ${ARTWORKS[closest].num} · ${ARTWORKS[closest].title}`;
+    }
   }
 
   function showExhibitionContent(index) {
@@ -845,17 +737,17 @@ import profileUrl from './profile.jpg';
     const art = ARTWORKS[index];
 
     if (art.side === 'left') {
-      desiredCamPos.set(-1.55, 2.15, art.z);
+      desiredCamPos.set(-1.55, 2.35, art.z);
       targetYaw = currentYaw + shortestAngleDelta(currentYaw, Math.PI / 2);
-      targetPitch = 0.02;
+      targetPitch = 0.04;
     } else if (art.side === 'right') {
-      desiredCamPos.set(1.55, 2.15, art.z);
+      desiredCamPos.set(1.55, 2.35, art.z);
       targetYaw = currentYaw + shortestAngleDelta(currentYaw, -Math.PI / 2);
-      targetPitch = 0.02;
+      targetPitch = 0.04;
     } else {
-      desiredCamPos.set(1.05, 2.2, -56.0);
+      desiredCamPos.set(1.3, 2.4, -55.8);
       targetYaw = currentYaw + shortestAngleDelta(currentYaw, 0.18);
-      targetPitch = 0.02;
+      targetPitch = 0.04;
     }
 
     if (directory.classList.contains('open')) {
@@ -865,7 +757,7 @@ import profileUrl from './profile.jpg';
     }
     hoverPlaque.classList.remove('visible');
 
-    targetZ = clampZ(art.z + (art.side === 'end' ? 5.5 : 4.2));
+    targetZ = clampZ(art.z + (art.side === 'end' ? 6.0 : 4.2));
     updateCorridorProgress();
   }
 
@@ -877,7 +769,7 @@ import profileUrl from './profile.jpg';
     mode = 'returning';
     targetZ = clampZ(savedCorridorZ);
     targetYaw = currentYaw + shortestAngleDelta(currentYaw, 0);
-    targetPitch = 0.02;
+    targetPitch = 0.03;
     activeArtworkIndex = -1;
   }
 
@@ -893,7 +785,7 @@ import profileUrl from './profile.jpg';
     approachPainting(next);
   });
 
-  // ─── 360° POINTER DRAG + WALK + RAYCAST CLICK ───
+  // ─── 360° POINTER DRAG + FAST WALK + RAYCAST CLICK ───
   const raycaster = new THREE.Raycaster();
   let isDragging = false;
   let dragPrevX = 0;
@@ -914,19 +806,17 @@ import profileUrl from './profile.jpg';
       dragPrevY = e.clientY;
 
       if (e.pointerType === 'touch') {
-        // Mobile 2-axis: horizontal = 360° look, vertical swipe up = walk forward
         if (Math.abs(dx) >= Math.abs(dy)) {
-          targetYaw += dx * 0.0055;
+          targetYaw += dx * 0.0065;
         } else {
-          targetZ = clampZ(targetZ + dy * 0.055);
+          targetZ = clampZ(targetZ + dy * 0.08);
           updateCorridorProgress();
         }
       } else {
-        // Desktop click-drag = silky 360° panoramic look
-        targetYaw += dx * 0.0042;
-        targetPitch = Math.max(-0.72, Math.min(0.82, targetPitch + dy * 0.0032));
+        targetYaw += dx * 0.0052;
+        targetPitch = Math.max(-0.72, Math.min(0.84, targetPitch + dy * 0.004));
       }
-      if (totalDragDist > 6) stopTour();
+      if (totalDragDist > 5) stopTour();
     }
   }, { passive: true });
 
@@ -941,16 +831,12 @@ import profileUrl from './profile.jpg';
   window.addEventListener('pointerup', (e) => {
     if (!isDragging) return;
     isDragging = false;
-
-    if (!hasEntered || totalDragDist > 10) return;
-    // Check if pointerup happened on the canvas itself
-    if (e.target !== canvas) return;
+    if (!hasEntered || totalDragDist > 10 || e.target !== canvas) return;
 
     pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
     pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
     raycaster.setFromCamera(pointerNDC, camera);
     const hits = raycaster.intersectObjects(interactiveMeshes, false);
-
     if (hits.length > 0) {
       const idx = hits[0].object.userData.artworkIndex;
       if (typeof idx === 'number') approachPainting(idx);
@@ -960,7 +846,7 @@ import profileUrl from './profile.jpg';
   window.addEventListener('wheel', (e) => {
     if (!hasEntered || mode === 'inspecting' || mode === 'approaching') return;
     stopTour();
-    targetZ = clampZ(targetZ - e.deltaY * 0.015);
+    targetZ = clampZ(targetZ - e.deltaY * 0.024);
     updateCorridorProgress();
   }, { passive: true });
 
@@ -991,7 +877,7 @@ import profileUrl from './profile.jpg';
     stopTour();
     if (mode !== 'corridor') returnToGallery();
     targetYaw = currentYaw + shortestAngleDelta(currentYaw, 0);
-    targetPitch = 0.02;
+    targetPitch = 0.03;
   });
 
   hudHome.addEventListener('click', () => {
@@ -999,21 +885,21 @@ import profileUrl from './profile.jpg';
     if (mode !== 'corridor') returnToGallery();
     targetZ = Z_START;
     targetYaw = currentYaw + shortestAngleDelta(currentYaw, 0);
-    targetPitch = 0.02;
+    targetPitch = 0.03;
     updateCorridorProgress();
   });
 
   stepBackBtn.addEventListener('click', () => {
     stopTour();
     if (mode !== 'corridor') returnToGallery();
-    targetZ = clampZ(targetZ + 7);
+    targetZ = clampZ(targetZ + 9);
     updateCorridorProgress();
   });
 
   stepForwardBtn.addEventListener('click', () => {
     stopTour();
     if (mode !== 'corridor') returnToGallery();
-    targetZ = clampZ(targetZ - 7);
+    targetZ = clampZ(targetZ - 9);
     updateCorridorProgress();
   });
 
@@ -1027,13 +913,9 @@ import profileUrl from './profile.jpg';
     updateCorridorProgress();
   });
 
-  trackPips.forEach(pip => {
-    pip.addEventListener('click', () => approachPainting(parseInt(pip.dataset.artwork, 10)));
-  });
-
-  dirItems.forEach(btn => {
-    btn.addEventListener('click', () => approachPainting(parseInt(btn.dataset.artwork, 10)));
-  });
+  trackPips.forEach(pip => pip.addEventListener('click', () => approachPainting(parseInt(pip.dataset.artwork, 10))));
+  minimapDots.forEach(dot => dot.addEventListener('click', () => approachPainting(parseInt(dot.dataset.artwork, 10))));
+  dirItems.forEach(btn => btn.addEventListener('click', () => approachPainting(parseInt(btn.dataset.artwork, 10))));
 
   menuToggle.addEventListener('click', () => {
     const open = directory.classList.toggle('open');
@@ -1049,16 +931,15 @@ import profileUrl from './profile.jpg';
     }
   });
 
-  // ─── RESIZE HANDLER ───
   window.addEventListener('resize', () => {
     camera.fov = getFov();
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  // ─── MAIN RENDER & CAMERA LOOP ───
+  // ─── SNAPPY 60-120FPS RENDER LOOP ───
   const clock = new THREE.Clock();
 
   function animate() {
@@ -1067,60 +948,51 @@ import profileUrl from './profile.jpg';
     const elapsed = clock.elapsedTime;
 
     if (hasEntered && mode === 'corridor') {
-      // Guided Curator Tour auto-walk & panoramic sweep
       if (tourActive) {
-        targetZ = clampZ(targetZ - 2.6 * dt);
-        targetYaw = Math.sin(elapsed * 0.45) * 0.48;
+        targetZ = clampZ(targetZ - 3.6 * dt);
+        targetYaw = Math.sin(elapsed * 0.55) * 0.52;
         updateCorridorProgress();
         if (targetZ <= Z_END + 0.2) stopTour();
       }
 
-      // Keyboard walking & 360° turning
-      const walkSpeed = 11.5 * dt;
-      const turnSpeed = 1.65 * dt;
+      const walkSpeed = 17.5 * dt;
+      const turnSpeed = 2.1 * dt;
       if (keysPressed.has('w') || keysPressed.has('arrowup')) {
-        stopTour();
-        targetZ = clampZ(targetZ - walkSpeed);
-        updateCorridorProgress();
+        stopTour(); targetZ = clampZ(targetZ - walkSpeed); updateCorridorProgress();
       }
       if (keysPressed.has('s') || keysPressed.has('arrowdown')) {
-        stopTour();
-        targetZ = clampZ(targetZ + walkSpeed);
-        updateCorridorProgress();
+        stopTour(); targetZ = clampZ(targetZ + walkSpeed); updateCorridorProgress();
       }
       if (keysPressed.has('a') || keysPressed.has('arrowleft')) {
-        stopTour();
-        targetYaw += turnSpeed;
+        stopTour(); targetYaw += turnSpeed;
       }
       if (keysPressed.has('d') || keysPressed.has('arrowright')) {
-        stopTour();
-        targetYaw -= turnSpeed;
+        stopTour(); targetYaw -= turnSpeed;
       }
     }
 
-    const lerpRate = prefersReducedMotion ? 1 : 1 - Math.exp(-6.0 * dt);
+    const lerpRate = prefersReducedMotion ? 1 : 1 - Math.exp(-10.5 * dt);
 
     if (mode === 'corridor') {
       currentZ += (targetZ - currentZ) * lerpRate;
-      const swayY = prefersReducedMotion ? 0 : Math.sin(currentZ * 0.65) * 0.02;
-      desiredCamPos.set(0, 1.78 + swayY, currentZ);
+      const swayY = prefersReducedMotion ? 0 : Math.sin(currentZ * 0.65) * 0.015;
+      desiredCamPos.set(0, 1.82 + swayY, currentZ);
       camPos.lerp(desiredCamPos, lerpRate);
     } else if (mode === 'approaching' || mode === 'inspecting') {
       camPos.lerp(desiredCamPos, lerpRate);
-      if (mode === 'approaching' && camPos.distanceTo(desiredCamPos) < 0.36) {
+      if (mode === 'approaching' && camPos.distanceTo(desiredCamPos) < 0.45) {
         mode = 'inspecting';
         showExhibitionContent(activeArtworkIndex);
       }
     } else if (mode === 'returning') {
-      desiredCamPos.set(0, 1.78, targetZ);
+      desiredCamPos.set(0, 1.82, targetZ);
       camPos.lerp(desiredCamPos, lerpRate);
       currentZ = camPos.z;
-      if (camPos.distanceTo(desiredCamPos) < 0.28 && Math.abs(shortestAngleDelta(currentYaw, targetYaw)) < 0.08) {
+      if (camPos.distanceTo(desiredCamPos) < 0.3 && Math.abs(shortestAngleDelta(currentYaw, targetYaw)) < 0.1) {
         mode = 'corridor';
       }
     }
 
-    // Smooth 360° rotation via Yaw + Pitch Euler (YXZ)
     currentYaw += (targetYaw - currentYaw) * lerpRate;
     currentPitch += (targetPitch - currentPitch) * lerpRate;
 
@@ -1128,18 +1000,16 @@ import profileUrl from './profile.jpg';
     camEuler.set(currentPitch, currentYaw, 0, 'YXZ');
     camera.quaternion.setFromEuler(camEuler);
 
-    // Update live 360° compass readout
-    if (compassAngleEl) {
-      let deg = Math.round((((-currentYaw * 180) / Math.PI) % 360 + 360) % 360);
-      if (deg === 360) deg = 0;
-      compassAngleEl.textContent = `360° · ${deg}°`;
-    }
+    // Update 360° Compass & Floorplan Cone
+    const deg = Math.round((((-currentYaw * 180) / Math.PI) % 360 + 360) % 360) % 360;
+    if (compassAngleEl) compassAngleEl.textContent = `360° · ${deg}°`;
+    if (minimapCone) minimapCone.style.transform = `translate(-50%, -50%) rotate(${deg + 180}deg)`;
 
-    // Hover raycast
+    // Fast raycast hover
     if (hasEntered && !isMobile() && mode === 'corridor' && !isDragging && !directory.classList.contains('open')) {
       raycaster.setFromCamera(pointerNDC, camera);
       const hits = raycaster.intersectObjects(interactiveMeshes, false);
-      if (hits.length > 0 && hits[0].distance < 26) {
+      if (hits.length > 0 && hits[0].distance < 28) {
         const idx = hits[0].object.userData.artworkIndex;
         if (hoveredIndex !== idx) {
           hoveredIndex = idx;
@@ -1161,25 +1031,13 @@ import profileUrl from './profile.jpg';
       canvas.style.cursor = isDragging ? 'grabbing' : 'default';
     }
 
-    // Dynamic spotlight hover emphasis
+    // Subtle artwork luminance response on hover
     paintingObjects.forEach((obj, idx) => {
-      const isHighlighted = idx === hoveredIndex || idx === activeArtworkIndex;
-      const targetIntensity = isHighlighted ? obj.baseSpot * 1.45 : obj.baseSpot;
-      const targetCone = isHighlighted ? 0.25 : 0.14;
-      obj.spot.intensity += (targetIntensity - obj.spot.intensity) * 0.1;
-      obj.coneMat.opacity += (targetCone - obj.coneMat.opacity) * 0.1;
+      const active = idx === hoveredIndex || idx === activeArtworkIndex;
+      const baseEmissive = isDaylight ? 0.22 : 0.42;
+      const targetEmissive = active ? baseEmissive + 0.22 : baseEmissive;
+      obj.artMat.emissiveIntensity += (targetEmissive - obj.artMat.emissiveIntensity) * 0.16;
     });
-
-    // Drift subtle dust motes
-    if (!prefersReducedMotion) {
-      const posAttr = dustGeo.getAttribute('position');
-      for (let i = 0; i < dustCount; i++) {
-        let y = posAttr.getY(i) + Math.sin(elapsed * 0.5 + i) * 0.0012;
-        if (y > 6.4) y = 0.5;
-        posAttr.setY(i, y);
-      }
-      posAttr.needsUpdate = true;
-    }
 
     renderer.render(scene, camera);
   }
